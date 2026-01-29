@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${seanceDTO.id != null} ? 'Modifier Séance' : 'Planifier Séance'">
+        Planifier Séance
+    </title>
+</head>
+<body>
+    <section>
+    <div class="container mt-4">
+        
+        <div class="card">
+           <div class="card-header" th:classappend="${coursDTO != null and coursDTO.id != null} ? 'bg-warning text-dark' : 'bg-primary text-white'">
+               <h1 class="h4 mb-0">
+                   <i class="bi" th:classappend="${seanceDTO.id != null} ? 'bi-pencil' : 'bi-plus-circle'"></i>
+                   <span th:if="${seanceDTO.id != null}">Modifier la Séance</span>
+                   <span th:if="${seanceDTO.id == null}">Planifier une Séance</span>
+               </h1>
+           </div>
+           
+        <div class="card-body">
+        
+        <form th:action="${seanceDTO.id != null} ? 
+                         @{'/admin/planning/' + ${seanceDTO.id}} : 
+                         @{/admin/planning}" 
+              method="post"
+              th:object="${seanceDTO}"
+              id="seanceForm">
+            
+            <input type="hidden" th:field="*{id}" th:if="${seanceDTO.id != null}">
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="coursId" class="form-label">Cours *</label>
+                    <select class="form-select" id="coursId" th:field="*{coursId}" required
+                          >
+                        <option value="">Sélectionner un cours</option>
+                        <option th:each="c : ${cours}"
+                                th:value="${c.id}"
+                                th:text="${c.code + ' - ' + c.titre}"
+                                th:selected="${seanceDTO.coursId == c.id}"
+                                th:data-formateur="${c.formateur != null ? c.formateur.id : ''}"
+                                th:data-inscrits="${c.inscriptions.size()}">
+                        </option>
+                    </select>
+                    <div class="form-text">
+                        Le formateur sera automatiquement assigné
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label for="typeSeance" class="form-label">Type de Séance</label>
+                    <select class="form-select" id="typeSeance" th:field="*{typeSeance}">
+                        <option value="">Sélectionner un type</option>
+                        <option value="Cours magistral">Cours magistral</option>
+                        <option value="TD">TD (Travaux Dirigés)</option>
+                        <option value="TP">TP (Travaux Pratiques)</option>
+                        <option value="Examen">Examen</option>
+                        <option value="Révision">Révision</option>
+                        <option value="Autre">Autre</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="dateSeance" class="form-label">Date *</label>
+                    <input type="date" class="form-control" id="dateSeance" th:field="*{dateSeance}"
+                           th:min="${aujourdhui}" required
+                           >
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                    <label for="heureDebut" class="form-label">Heure début *</label>
+                    <select class="form-select" id="heureDebut" th:field="*{heureDebut}" required
+                            onchange="updateHeureFin()">
+                        <option value="">Sélectionner</option>
+                        <option th:each="heure : ${heures}"
+                                th:value="${heure}"
+                                th:text="${#temporals.format(heure, 'HH:mm')}">
+                        </option>
+                    </select>
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                    <label for="heureFin" class="form-label">Heure fin *</label>
+                    <select class="form-select" id="heureFin" th:field="*{heureFin}" required>
+                        <option value="">Sélectionner</option>
+                        <option th:each="heure : ${heures}"
+                                th:value="${heure}"
+                                th:text="${#temporals.format(heure, 'HH:mm')}">
+                        </option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="salleId" class="form-label">Salle *</label>
+                    <select class="form-select" id="salleId" th:field="*{salleId}" required>
+                        <option value="">Sélectionner une salle</option>
+                        <option th:each="salle : ${salles}"
+                                th:value="${salle.id}"
+                                th:text="${salle.nom + ' (' + salle.capacite + ' places)'}"
+                                th:selected="${seanceDTO.salleId == salle.id}"
+                                th:data-capacite="${salle.capacite}">
+                        </option>
+                    </select>
+                    <div class="form-text">
+                        Seules les salles disponibles sont affichées
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Informations</label>
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="infoCours" class="text-muted">
+                                Sélectionnez un cours et une date pour voir les détails
+                            </div>
+                            <div id="infoSalle" class="text-muted mt-2">
+                                Sélectionnez une salle pour voir sa capacité
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" th:field="*{description}" 
+                              rows="3" placeholder="Description de la séance..."></textarea>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" 
+                               id="estConfirme" th:field="*{estConfirme}">
+                        <label class="form-check-label" for="estConfirme">
+                            Confirmer la séance immédiatement
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <span th:text="${seanceDTO.id != null} ? 'Mettre à jour' : 'Planifier'">
+                        Planifier
+                    </span>
+                </button>
+                <a th:href="@{/admin/planning}" class="btn btn-secondary">Annuler</a>
+            </div>
+        </form>
+        
+        </div>
+        </div>
+        
+        <!-- Script JavaScript -->
+        <script th:inline="javascript">
+        function updateHeureFin() {
+            const heureDebut = document.getElementById('heureDebut').value;
+            const heureFinSelect = document.getElementById('heureFin');
+            
+            if (!heureDebut) return;
+            
+            // Nettoyer les options
+            heureFinSelect.innerHTML = '<option value="">Sélectionner</option>';
+            
+            // Définir les heures disponibles (de 8h à 20h par exemple)
+            const heures = [];
+            for (let h = 8; h <= 20; h++) {
+                for (let m = 0; m < 60; m += 30) { // Toutes les 30 minutes
+                    const heure = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}`;
+                    heures.push(heure);
+                }
+            }
+            
+            // Trouver l'index de l'heure de début
+            const debutIndex = heures.indexOf(heureDebut);
+            
+            if (debutIndex === -1) return;
+            
+            // Ajouter les heures après l'heure de début
+            for (let i = debutIndex + 1; i < heures.length; i++) {
+                const option = document.createElement('option');
+                option.value = heures[i];
+                option.textContent = heures[i].substring(0, 5); // Format HH:mm
+                heureFinSelect.appendChild(option);
+            }
+        }
+ 
+        </script>
+        </div>
+    </section>
+</body>
+</html>

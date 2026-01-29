@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Statistiques et Rapports</title>
+</head>
+<body>
+    <section>
+        <div class="container py-4">
+            <!-- En-tête -->
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h1 class="display-5 fw-bold text-primary mb-2">
+                        <i class="bi bi-bar-chart-fill me-3"></i>Statistiques et Rapports
+                    </h1>
+                    <p class="text-muted mb-0">Analyse complète des performances académiques</p>
+                </div>
+                <a th:href="@{/admin/notes}" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-arrow-left me-2"></i> Retour aux notes
+                </a>
+            </div>
+            
+            <!-- Statistiques Générales -->
+            <div class="card border-0 shadow-lg mb-5">
+                <div class="card-header bg-primary text-white py-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="bi bi-speedometer2 me-2"></i> Statistiques Générales
+                        </h3>
+                        <span class="badge bg-white text-primary fs-6 py-2 px-3">
+                            <i class="bi bi-calendar-week me-1"></i> Synthèse globale
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body text-center p-4">
+                                    <div class="mb-3">
+                                        <i class="bi bi-journal-text display-4 text-primary"></i>
+                                    </div>
+                                    <h2 class="display-4 fw-bold text-dark mb-2" th:text="${stats.totalNotes}">0</h2>
+                                    <p class="text-muted text-uppercase small fw-bold mb-0">Notes attribuées</p>
+                                    <div class="mt-3">
+                                        <span class="badge bg-primary bg-opacity-10 text-primary">
+                                            <i class="bi bi-arrow-up-right me-1"></i> Total
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body text-center p-4">
+                                    <div class="mb-3">
+                                        <i class="bi bi-graph-up display-4 text-success"></i>
+                                    </div>
+                                    <h2 class="display-4 fw-bold text-dark mb-2" th:text="${#numbers.formatDecimal(stats.moyenneGeneraleCentres, 1, 2)}">0.00</h2>
+                                    <p class="text-muted text-uppercase small fw-bold mb-0">Moyenne générale</p>
+                                    <div class="mt-3">
+                                        <span class="badge" 
+                                              th:classappend="${stats.moyenneGeneraleCentres >= 15} ? 'bg-success' : 
+                                                             (${stats.moyenneGeneraleCentres >= 10} ? 'bg-info' : 'bg-warning')">
+                                            <i class="bi bi-star-fill me-1"></i>
+                                            <span th:text="${stats.moyenneGeneraleCentres >= 15} ? 'Excellent' : 
+                                                           (${stats.moyenneGeneraleCentres >= 10} ? 'Bon' : 'À améliorer')"></span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body text-center p-4">
+                                    <div class="mb-3">
+                                        <i class="bi bi-trophy display-4 text-warning"></i>
+                                    </div>
+                                    <h2 class="display-4 fw-bold text-dark mb-2" th:text="${#numbers.formatDecimal(stats.tauxReussiteGlobal, 1, 2)}">0.00</h2>
+                                    <p class="text-muted text-uppercase small fw-bold mb-0">Taux de réussite</p>
+                                    <div class="mt-3">
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar bg-warning" 
+                                                 th:style="'width: ' + ${stats.tauxReussiteGlobal} + '%'"
+                                                 role="progressbar">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-xl-3 col-md-6">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body text-center p-4">
+                                    <div class="mb-3">
+                                        <i class="bi bi-people display-4 text-info"></i>
+                                    </div>
+                                    <h2 class="display-4 fw-bold text-dark mb-2">
+                                        <span class="text-success" th:text="${stats.nombreEtudiantsAdmis}">0</span>
+                                        <span class="text-muted">/</span>
+                                        <span th:text="${stats.totalEtudiants}">0</span>
+                                    </h2>
+                                    <p class="text-muted text-uppercase small fw-bold mb-0">Étudiants admis</p>
+                                    <div class="mt-3">
+                                        <span class="badge bg-info bg-opacity-10 text-info">
+                                            <i class="bi bi-person-check me-1"></i>
+                                            <span th:text="${stats.totalEtudiants > 0 ? ((stats.nombreEtudiantsAdmis * 100) / stats.totalEtudiants) : 0}"></span>%
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Distribution des Notes -->
+            <div class="row mb-5">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-lg h-100">
+                        <div class="card-header bg-info text-white py-3">
+                            <h4 class="mb-0">
+                                <i class="bi bi-pie-chart-fill me-2"></i> Distribution des Notes
+                            </h4>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="progress mb-4" style="height: 45px; border-radius: 10px; overflow: hidden;">
+                                <div class="progress-bar bg-danger" 
+                                     th:style="'width: ' + ${stats.totalNotes > 0 ? ((stats.notes0_5 * 100) / stats.totalNotes) : 0} + '%'"
+                                     data-bs-toggle="tooltip" 
+                                     th:title="${stats.notes0_5} + ' étudiants (0-5)'">
+                                    <span class="fw-bold" th:text="${stats.notes0_5}"></span> <small>(0-5)</small>
+                                </div>
+                                <div class="progress-bar bg-warning" 
+                                     th:style="'width: ' + ${stats.totalNotes > 0 ? ((stats.notes5_10 * 100) / stats.totalNotes) : 0} + '%'"
+                                     data-bs-toggle="tooltip" 
+                                     th:title="${stats.notes5_10} + ' étudiants (5-10)'">
+                                    <span class="fw-bold" th:text="${stats.notes5_10}"></span> <small>(5-10)</small>
+                                </div>
+                                <div class="progress-bar bg-info" 
+                                     th:style="'width: ' + ${stats.totalNotes > 0 ? ((stats.notes10_15 * 100) / stats.totalNotes) : 0} + '%'"
+                                     data-bs-toggle="tooltip" 
+                                     th:title="${stats.notes10_15} + ' étudiants (10-15)'">
+                                    <span class="fw-bold" th:text="${stats.notes10_15}"></span> <small>(10-15)</small>
+                                </div>
+                                <div class="progress-bar bg-success" 
+                                     th:style="'width: ' + ${stats.totalNotes > 0 ? ((stats.notes15_20 * 100) / stats.totalNotes) : 0} + '%'"
+                                     data-bs-toggle="tooltip" 
+                                     th:title="${stats.notes15_20} + ' étudiants (15-20)'">
+                                    <span class="fw-bold" th:text="${stats.notes15_20}"></span> <small>(15-20)</small>
+                                </div>
+                            </div>
+                            
+                            <div class="row text-center">
+                                <div class="col-3">
+                                    <div class="p-3">
+                                        <span class="badge bg-danger p-2 mb-2 fs-6">0-5</span>
+                                        <p class="mb-1 fw-bold" th:text="${stats.notes0_5}">0</p>
+                                        <small class="text-muted">Échec</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="p-3">
+                                        <span class="badge bg-warning p-2 mb-2 fs-6">5-10</span>
+                                        <p class="mb-1 fw-bold" th:text="${stats.notes5_10}">0</p>
+                                        <small class="text-muted">Insuffisant</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="p-3">
+                                        <span class="badge bg-info p-2 mb-2 fs-6">10-15</span>
+                                        <p class="mb-1 fw-bold" th:text="${stats.notes10_15}">0</p>
+                                        <small class="text-muted">Bien</small>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="p-3">
+                                        <span class="badge bg-success p-2 mb-2 fs-6">15-20</span>
+                                        <p class="mb-1 fw-bold" th:text="${stats.notes15_20}">0</p>
+                                        <small class="text-muted">Très bien</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-lg h-100">
+                        <div class="card-header bg-warning text-white py-3">
+                            <h4 class="mb-0">
+                                <i class="bi bi-people-fill me-2"></i> Taux de Réussite
+                            </h4>
+                        </div>
+                        <div class="card-body p-4 d-flex flex-column justify-content-center">
+                            <div class="text-center mb-4">
+                                <div class="position-relative d-inline-block">
+                                    <div class="display-1 fw-bold text-warning" 
+                                         th:text="${#numbers.formatDecimal(stats.tauxReussiteGlobal, 1, 2)}">
+                                        0.00
+                                    </div>
+                                    <span class="position-absolute top-0 end-0 h3 text-warning">%</span>
+                                </div>
+                                <p class="text-muted mb-0">Taux de réussite global</p>
+                            </div>
+                            
+                            <div class="progress mb-3" style="height: 20px; border-radius: 10px;">
+                                <div class="progress-bar bg-success" 
+                                     th:style="'width: ' + ${stats.totalEtudiants > 0 ? ((stats.nombreEtudiantsAdmis * 100) / stats.totalEtudiants) : 0} + '%'">
+                                    <span class="fw-bold">Admis: <span th:text="${stats.nombreEtudiantsAdmis}">0</span></span>
+                                </div>
+                                <div class="progress-bar bg-danger" 
+                                     th:style="'width: ' + ${stats.totalEtudiants > 0 ? ((stats.nombreEtudiantsNonAdmis * 100) / stats.totalEtudiants) : 0} + '%'">
+                                    <span class="fw-bold">Non admis: <span th:text="${stats.nombreEtudiantsNonAdmis}">0</span></span>
+                                </div>
+                            </div>
+                            
+                            <div class="row text-center mt-4">
+                                <div class="col-6">
+                                    <div class="p-3 bg-success bg-opacity-10 rounded">
+                                        <h3 class="text-success fw-bold" th:text="${stats.nombreEtudiantsAdmis}">0</h3>
+                                        <small class="text-success fw-bold">Admis</small>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-3 bg-danger bg-opacity-10 rounded">
+                                        <h3 class="text-danger fw-bold" th:text="${stats.nombreEtudiantsNonAdmis}">0</h3>
+                                        <small class="text-danger fw-bold">Non admis</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Classement des Étudiants -->
+            <div class="card border-0 shadow-lg mb-5">
+                <div class="card-header bg-success text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="bi bi-trophy-fill me-2"></i> Classement des Étudiants
+                        </h3>
+                        <span class="badge bg-white text-success fs-6 py-2 px-3">
+                            Top <span th:text="${classementEtudiants.size()}">0</span> étudiants
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="py-3 px-4" width="80">Rang</th>
+                                    <th class="py-3 px-4">Étudiant</th>
+                                    <th class="py-3 px-4" width="120">Matricule</th>
+                                    <th class="py-3 px-4" width="120">Moyenne</th>
+                                    <th class="py-3 px-4" width="120">Notes</th>
+                                    <th class="py-3 px-4" width="120">Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="classement, iter : ${classementEtudiants}" 
+                                    class="transition-all">
+                                    <td class="py-3 px-4">
+                                        <div th:switch="${iter.index}" class="text-center">
+                                            <div th:case="0" class="rank-badge rank-1 mx-auto">
+                                                <i class="bi bi-trophy-fill"></i>
+                                            </div>
+                                            <div th:case="1" class="rank-badge rank-2 mx-auto">
+                                                <i class="bi bi-trophy-fill"></i>
+                                            </div>
+                                            <div th:case="2" class="rank-badge rank-3 mx-auto">
+                                                <i class="bi bi-trophy-fill"></i>
+                                            </div>
+                                            <div th:case="*" class="rank-badge rank-other mx-auto">
+                                                <span th:text="${iter.index + 1}"></span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0 me-3">
+                                                <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2">
+                                                    <i class="bi bi-person-circle fs-5"></i>
+                                                </div>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-0" th:text="${classement.etudiant != null ? classement.etudiant.prenom + ' ' + classement.etudiant.nom : 'Inconnu'}"></h6>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-envelope me-1"></i>
+                                                    <span th:text="${classement.etudiant != null ? classement.etudiant.email : 'N/A'}"></span>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary fw-normal">
+                                            <i class="bi bi-person-badge me-1"></i>
+                                            <span th:text="${classement.etudiant != null ? classement.etudiant.matricule : 'N/A'}"></span>
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge fs-6 py-2 px-3" 
+                                                  th:classappend="${classement.moyenne >= 15} ? 'bg-success' : 
+                                                                 (${classement.moyenne >= 10} ? 'bg-info' : 'bg-warning')">
+                                                <span th:text="${#numbers.formatDecimal(classement.moyenne, 1, 2)}"></span>
+                                                <i class="bi bi-star-fill ms-1"></i>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-journal-text me-2 text-muted"></i>
+                                            <span class="fw-bold" th:text="${classement.nombreNotes != null ? classement.nombreNotes : 0}"></span>
+                                            <small class="text-muted ms-1">notes</small>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <span th:if="${classement.statut != null and classement.statut == 'Admis'}" 
+                                              class="badge bg-success bg-opacity-10  border border-success py-2 px-3">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Admis
+                                        </span>
+                                        <span th:unless="${classement.statut != null and classement.statut == 'Admis'}" 
+                                              class="badge bg-danger bg-opacity-10  border border-danger py-2 px-3">
+                                            <i class="bi bi-x-circle-fill me-1"></i> Non admis
+                                        </span>
+                                    </td>
+                                    
+                                </tr>
+                                <tr th:if="${classementEtudiants.empty}">
+                                    <td colspan="7" class="text-center py-5">
+                                        <div class="text-muted">
+                                            <i class="bi bi-bar-chart display-4 d-block mb-3"></i>
+                                            <h5>Aucun étudiant noté</h5>
+                                            <p class="mb-0">Aucune donnée disponible pour le classement</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Classement des Cours -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-info text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">
+                            <i class="bi bi-journal-bookmark-fill me-2"></i> Classement des Cours
+                        </h3>
+                        <span class="badge bg-white text-info fs-6 py-2 px-3">
+                            Performance par cours
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="py-3 px-4">Cours</th>
+                                    <th class="py-3 px-4" width="120">Code</th>
+                                    <th class="py-3 px-4" width="150">Formateur</th>
+                                    <th class="py-3 px-4" width="120">Moyenne</th>
+                                    <th class="py-3 px-4" width="150">Taux de réussite</th>
+                                    <th class="py-3 px-4" width="120">Étudiants</th>
+                                    <th class="py-3 px-4" width="100">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="classement : ${classementCours}">
+                                    <td class="py-3 px-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="flex-shrink-0 me-3">
+                                                <div class="bg-info bg-opacity-10 text-info rounded-circle p-2">
+                                                    <i class="bi bi-book-half fs-5"></i>
+                                                </div>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <h6 class="mb-0" th:text="${classement.cours != null ? classement.cours.titre : 'Cours inconnu'}"></h6>
+                                                <small class="text-muted">
+                                                    <i class="bi bi-calendar me-1"></i>
+                                                    <span th:text="${classement.cours != null and classement.cours.dateDebut != null ? #temporals.format(classement.cours.dateDebut, 'dd/MM/yyyy') : 'Non planifié'}"></span>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <span class="badge bg-primary bg-opacity-10 text-primary">
+                                            <span th:text="${classement.cours != null ? classement.cours.code : 'N/A'}"></span>
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <div th:if="${classement.cours != null and classement.cours.formateur != null}">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-shrink-0 me-2">
+                                                    <i class="bi bi-person-circle text-muted"></i>
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <span class="fw-bold" th:text="${classement.cours.formateur.nom}"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <span th:if="${classement.cours != null and classement.cours.formateur == null}" class="text-muted">
+                                            <i class="bi bi-person-x me-1"></i> Non assigné
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <div class="d-flex align-items-center">
+                                            <span class="badge fs-6 py-2 px-3" 
+                                                  th:classappend="${classement.moyenne >= 15} ? 'bg-success' : 
+                                                                 (${classement.moyenne >= 10} ? 'bg-info' : 'bg-warning')">
+                                                <span th:text="${#numbers.formatDecimal(classement.moyenne, 1, 2)}"></span>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="progress flex-grow-1 me-3" style="height: 8px;">
+                                                <div class="progress-bar" 
+                                                     th:classappend="${classement.tauxReussite >= 80} ? 'bg-success' : 
+                                                                    (${classement.tauxReussite >= 50} ? 'bg-info' : 'bg-danger')"
+                                                     th:style="'width: ' + ${classement.tauxReussite} + '%'">
+                                                </div>
+                                            </div>
+                                            <span class="fw-bold" th:text="${#numbers.formatDecimal(classement.tauxReussite, 1, 2)} + '%'"></span>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <div class="text-center">
+                                            <div class="fw-bold" th:text="${(classement.nombreNotes != null ? classement.nombreNotes : 0)} + '/' + ${(classement.nombreInscrits != null ? classement.nombreInscrits : 0)}"></div>
+                                            <small class="text-muted">notés/inscrits</small>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 px-4">
+                                        <a th:href="@{'/admin/notes/cours/' + ${classement.cours.id}}" 
+                                           class="btn btn-sm btn-outline-info"
+                                           th:if="${classement.cours != null}">
+                                            <i class="bi bi-graph-up"></i> Notes
+                                        </a>
+                                    </td>
+                                </tr>
+                                <tr th:if="${classementCours.empty}">
+                                    <td colspan="7" class="text-center py-5">
+                                        <div class="text-muted">
+                                            <i class="bi bi-book display-4 d-block mb-3"></i>
+                                            <h5>Aucun cours noté</h5>
+                                            <p class="mb-0">Aucun cours n'a encore de notes attribuées</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

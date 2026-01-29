@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${salleDTO != null and salleDTO.id != null} ? 'Modifier Salle' : 'Créer Salle'">
+        Créer Salle
+    </title>
+    <style>
+        .capacity-badge {
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        .btn-equipment {
+            transition: all 0.2s ease;
+        }
+        .btn-equipment:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <section>
+        <div class="container mt-4">
+            
+            <div class="card">
+                <div class="card-header" th:classappend="${salleDTO != null and salleDTO.id != null} ? 'bg-warning text-dark' : 'bg-primary text-white'">
+                    <h1 class="h4 mb-0">
+                        <i class="bi" th:classappend="${salleDTO != null and salleDTO.id != null} ? 'bi-pencil' : 'bi-building-add'"></i>
+                        <span th:if="${salleDTO != null and salleDTO.id != null}">Modifier la Salle</span>
+                        <span th:if="${salleDTO == null or salleDTO.id == null}">Créer une Nouvelle Salle</span>
+                    </h1>
+                </div>
+                
+                <div class="card-body">
+                    
+                    <!-- Messages flash -->
+                    <div th:if="${errorMessage != null}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="bi bi-exclamation-circle-fill me-2"></i>
+                        <span th:text="${errorMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    
+                    <!-- Messages de succès -->
+                    <div th:if="${successMessage != null}" class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span th:text="${successMessage}"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    
+                    <form th:action="${salleDTO != null and salleDTO.id != null} ? 
+                                     @{'/admin/salles/' + ${salleDTO.id}} : 
+                                     @{/admin/salles}" 
+                          method="post"
+                          th:object="${salleDTO}"
+                          id="salleForm">
+                        
+                        <!-- Champ caché pour l'ID en mode modification -->
+                        <input type="hidden" th:field="*{id}" th:if="${salleDTO != null and salleDTO.id != null}">
+                        
+                        <!-- Informations de base -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="numero" class="form-label">Numéro de salle *</label>
+                                <input type="text" class="form-control" id="numero" th:field="*{numero}" 
+                                       required placeholder="Ex: A101, B205"
+                                       th:classappend="${#fields.hasErrors('numero')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('numero')}">
+                                    <span th:errors="*{numero}"></span>
+                                </div>
+                                <div class="form-text">
+                                    Identifiant unique de la salle
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="nom" class="form-label">Nom de la salle *</label>
+                                <input type="text" class="form-control" id="nom" th:field="*{nom}" 
+                                       required placeholder="Ex: Amphithéâtre A, Salle informatique"
+                                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid' : ''">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}">
+                                    <span th:errors="*{nom}"></span>
+                                </div>
+                                <div class="form-text">
+                                    Nom complet ou descriptif de la salle
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Capacité -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="capacite" class="form-label">Capacité *</label>
+                                <input type="number" class="form-control" id="capacite" th:field="*{capacite}" 
+                                       required min="1" max="500" placeholder="Nombre de places"
+                                       th:classappend="${#fields.hasErrors('capacite')} ? 'is-invalid' : ''"
+                                       oninput="updateCapacityBadge()">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('capacite')}">
+                                    <span th:errors="*{capacite}"></span>
+                                </div>
+                                <div class="form-text">
+                                    Nombre maximum d'étudiants que la salle peut accueillir
+                                </div>
+                                
+                                <!-- Badge de classification -->
+                                <div id="capacityBadge" class="capacity-badge">
+                                    <span class="badge bg-secondary" id="badgeText">Sélectionnez une capacité</span>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Informations</label>
+                                <div class="card">
+                                    <div class="card-body p-3">
+                                        <small class="text-muted">
+                                            <div><strong>Type de salle :</strong> <span id="salleType">-</span></div>
+                                            <div><strong>Recommandation :</strong> <span id="salleRecommendation">-</span></div>
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Équipements -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="equipements" class="form-label">Équipements</label>
+                                <textarea class="form-control" id="equipements" th:field="*{equipements}" 
+                                          rows="4" placeholder="Listez les équipements disponibles, séparés par des virgules. Ex: Projecteur, Tableau blanc, Ordinateurs, Système audio"></textarea>
+                                <div class="form-text">
+                                    Liste des équipements disponibles dans la salle (séparés par des virgules)
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Équipements courants</label>
+                                <div class="card">
+                                    <div class="card-body p-3">
+                                        <div class="mb-2">
+                                            <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 btn-equipment" onclick="addEquipment('Projecteur')">
+                                                <i class="bi bi-projector"></i> Projecteur
+                                            </button>
+                                            <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 btn-equipment" onclick="addEquipment('Tableau blanc')">
+                                                <i class="bi bi-chat-square-text"></i> Tableau blanc
+                                            </button>
+                                            <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 btn-equipment" onclick="addEquipment('Ordinateurs')">
+                                                <i class="bi bi-pc-display"></i> Ordinateurs
+                                            </button>
+                                            <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 btn-equipment" onclick="addEquipment('Système audio')">
+                                                <i class="bi bi-speaker"></i> Système audio
+                                            </button>
+                                            <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 btn-equipment" onclick="addEquipment('Climatisation')">
+                                                <i class="bi bi-thermometer-half"></i> Climatisation
+                                            </button>
+                                            <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 btn-equipment" onclick="addEquipment('WiFi')">
+                                                <i class="bi bi-wifi"></i> WiFi
+                                            </button>
+                                            <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 btn-equipment" onclick="addEquipment('Prise électrique')">
+                                                <i class="bi bi-plug"></i> Prises
+                                            </button>
+                                            <button type="button" class="btn btn-outline-primary btn-sm me-2 mb-2 btn-equipment" onclick="addEquipment('Tableau interactif')">
+                                                <i class="bi bi-display"></i> Tableau interactif
+                                            </button>
+                                        </div>
+                                        <small class="text-muted">Cliquez pour ajouter aux équipements</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Statut -->
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" 
+                                           id="estDisponible" th:field="*{estDisponible}" 
+                                           role="switch">
+                                    <label class="form-check-label" for="estDisponible">
+                                        <strong>Marquer comme disponible</strong>
+                                    </label>
+                                    <div class="form-text">
+                                        Si désactivé, la salle n'apparaîtra pas dans les options lors de la planification des séances
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Boutons d'action -->
+                        <div class="mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi" th:classappend="${salleDTO != null and salleDTO.id != null} ? 'bi-check-circle' : 'bi-save'"></i>
+                                <span th:text="${salleDTO != null and salleDTO.id != null} ? 'Mettre à jour' : 'Créer la salle'">
+                                    Créer la salle
+                                </span>
+                            </button>
+                            <a th:href="@{/admin/salles}" class="btn btn-secondary ms-2">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                            <a th:href="@{/admin/salles}" class="btn btn-outline-info ms-2">
+                                <i class="bi bi-list"></i> Voir toutes les salles
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Conseils -->
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightbulb text-warning me-2"></i>
+                        Conseils pour créer une salle
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="d-flex mb-3">
+                                <div class="bg-primary rounded-circle p-2 me-3 flex-shrink-0">
+                                    <i class="bi bi-hash text-white"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Numéro unique</h6>
+                                    <p class="small text-muted mb-0">
+                                        Utilisez un système de numérotation cohérent (ex: A101 pour bâtiment A, étage 1)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex mb-3">
+                                <div class="bg-success rounded-circle p-2 me-3 flex-shrink-0">
+                                    <i class="bi bi-people text-white"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Capacité réelle</h6>
+                                    <p class="small text-muted mb-0">
+                                        Indiquez le nombre réel de places assises, en tenant compte de l'espace nécessaire
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex mb-3">
+                                <div class="bg-info rounded-circle p-2 me-3 flex-shrink-0">
+                                    <i class="bi bi-tools text-white"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">Équipements</h6>
+                                    <p class="small text-muted mb-0">
+                                        Liste précise pour faciliter la recherche et l'attribution des séances
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+        
+        <!-- Script JavaScript -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                // Initialiser l'affichage de la capacité au chargement
+                updateCapacityBadge();
+                
+                // Si on est en mode modification, initialiser les valeurs
+                const capaciteInput = document.getElementById('capacite');
+                if (capaciteInput && capaciteInput.value) {
+                    updateCapacityBadge();
+                }
+            });
+            
+            function updateCapacityBadge() {
+                const capaciteInput = document.getElementById('capacite');
+                const badgeElement = document.getElementById('badgeText');
+                const salleTypeElement = document.getElementById('salleType');
+                const recommendationElement = document.getElementById('salleRecommendation');
+                
+                if (!capaciteInput || !badgeElement || !salleTypeElement || !recommendationElement) {
+                    return;
+                }
+                
+                const capacite = parseInt(capaciteInput.value) || 0;
+                
+                let badgeClass, typeText, recommendation;
+                
+                if (capacite === 0) {
+                    badgeClass = 'bg-secondary';
+                    typeText = 'Non spécifiée';
+                    recommendation = 'Entrez une capacité pour voir les recommandations';
+                } else if (capacite >= 50) {
+                    badgeClass = 'bg-success';
+                    typeText = 'Grande salle / Amphithéâtre';
+                    recommendation = 'Idéale pour les cours magistraux, conférences et examens';
+                } else if (capacite >= 30) {
+                    badgeClass = 'bg-info';
+                    typeText = 'Salle moyenne';
+                    recommendation = 'Parfaite pour les TD et groupes de taille moyenne';
+                } else if (capacite >= 20) {
+                    badgeClass = 'bg-warning';
+                    typeText = 'Petite salle';
+                    recommendation = 'Adaptée pour les TP, travaux de groupe et réunions';
+                } else {
+                    badgeClass = 'bg-secondary';
+                    typeText = 'Salle réduite';
+                    recommendation = 'Pour les petits groupes, tutoriels et réunions';
+                }
+                
+                // Mettre à jour le badge
+                badgeElement.className = 'badge ' + badgeClass;
+                badgeElement.textContent = typeText + ' (' + capacite + ' places)';
+                
+                // Mettre à jour les informations
+                salleTypeElement.textContent = typeText;
+                recommendationElement.textContent = recommendation;
+            }
+            
+            function addEquipment(equipment) {
+                const textarea = document.getElementById('equipements');
+                if (!textarea) return;
+                
+                let currentValue = textarea.value.trim();
+                const equipmentList = currentValue ? currentValue.split(',').map(item => item.trim()) : [];
+                
+                // Vérifier si l'équipement est déjà présent
+                if (!equipmentList.includes(equipment)) {
+                    if (currentValue) {
+                        // Ajouter avec une virgule si déjà du contenu
+                        textarea.value = currentValue + ', ' + equipment;
+                    } else {
+                        // Ajouter directement si vide
+                        textarea.value = equipment;
+                    }
+                    
+                    // Mettre le focus à la fin
+                    textarea.focus();
+                    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+                }
+            }
+        </script>
+    </section>
+</body>
+</html>

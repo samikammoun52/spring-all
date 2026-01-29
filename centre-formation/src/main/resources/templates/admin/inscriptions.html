@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Gestion des Inscriptions</title>
+</head>
+<body>
+    <section>
+
+        
+        <div class="container mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Gestion des Inscriptions</h1>
+                <a th:href="@{/admin/inscriptions/new}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Nouvelle Inscription
+                </a>
+            </div>
+            
+            <!-- Cartes de statistiques -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card border-start border-primary border-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Total Inscriptions</h6>
+                                    <h3 class="mb-0" th:text="${totalInscriptions != null ? totalInscriptions : 0}">0</h3>
+                                </div>
+                                <div class="bg-primary rounded-circle p-3">
+                                    <i class="bi bi-clipboard-check text-white fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card border-start border-success border-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Inscriptions Récentes</h6>
+                                    <h3 class="mb-0" th:text="${recentInscriptions != null ? recentInscriptions.size() : 0}">0</h3>
+                                    <small class="text-muted">(7 derniers jours)</small>
+                                </div>
+                                <div class="bg-success rounded-circle p-3">
+                                    <i class="bi bi-clock-history text-white fs-4"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card border-start border-warning border-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Étudiants Actifs</h6>
+                                    <h3 class="mb-0" th:text="${etudiantsActifs != null ? etudiantsActifs : 'N/A'}">0</h3>
+                                </div>
+                                <div class="bg-warning rounded-circle p-3">
+                                    <i class="bi bi-people text-white fs-4"></i>
+                                </div>
+                            </div>
+                            <a th:href="@{/admin/etudiants}" class="btn btn-outline-warning btn-sm mt-2">
+                                <i class="bi bi-eye me-1"></i> Voir
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-xl-3 col-md-6 mb-3">
+                    <div class="card border-start border-info border-4">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted mb-1">Cours Actifs</h6>
+                                    <h3 class="mb-0" th:text="${coursActifs != null ? coursActifs : 'N/A'}">0</h3>
+                                </div>
+                                <div class="bg-info rounded-circle p-3">
+                                    <i class="bi bi-book text-white fs-4"></i>
+                                </div>
+                            </div>
+                            <a th:href="@{/admin/cours}" class="btn btn-outline-info btn-sm mt-2">
+                                <i class="bi bi-eye me-1"></i> Voir
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            
+            <!-- Inscriptions récentes -->
+            <div class="card mb-4">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i> Inscriptions Récentes
+                    </h5>
+                    <span class="badge bg-success">
+                        <span th:text="${recentInscriptions != null ? recentInscriptions.size() : 0}"></span> inscriptions
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Étudiant</th>
+                                    <th>Cours</th>
+                                    <th>Formateur</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="inscription : ${recentInscriptions}" th:if="${recentInscriptions != null}">
+                                    <td>
+                                        <div class="fw-bold" th:text="${#temporals.format(inscription.dateInscription, 'dd/MM/yyyy')}"></div>
+                                        <small class="text-muted" th:text="${#temporals.format(inscription.dateInscription, 'HH:mm')}"></small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${inscription.etudiant.prenom + ' ' + inscription.etudiant.nom}"></div>
+                                        <small class="text-muted" th:text="${inscription.etudiant.matricule}"></small>
+                                    </td>
+                                    <td>
+                                        <div th:text="${inscription.cours.titre}"></div>
+                                        <small class="text-muted" th:text="${inscription.cours.code}"></small>
+                                    </td>
+                                    <td>
+                                        <span th:if="${inscription.cours.formateur != null}" 
+                                              class="badge bg-info">
+                                              <i class="bi bi-person me-1"></i>
+                                              <span th:text="${inscription.cours.formateur.nom}"></span>
+                                        </span>
+                                        <span th:unless="${inscription.cours.formateur != null}" 
+                                              class="badge bg-warning">
+                                              Non attribué
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i> Active
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a th:href="@{'/admin/inscriptions/' + ${inscription.id} + '/delete'}" 
+                                               class="btn btn-outline-danger" title="Supprimer"
+                                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette inscription ?')">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${recentInscriptions == null or recentInscriptions.empty}">
+                                    <td colspan="6" class="text-center py-4">
+                                        <div class="text-muted">
+                                            <i class="bi bi-inbox display-6 d-block mb-2"></i>
+                                            Aucune inscription récente
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Toutes les inscriptions -->
+            <div class="card">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-list-check me-2"></i> Toutes les Inscriptions
+                    </h5>
+                    <span class="badge bg-primary">
+                        <span th:text="${totalInscriptions != null ? totalInscriptions : 0}"></span> inscriptions
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Étudiant</th>
+                                    <th>Cours</th>
+                                    <th>Formateur</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="inscription : ${inscriptions}">
+                                    <td>
+                                        <span class="badge bg-secondary" th:text="${inscription.id}"></span>
+                                    </td>
+                                    <td>
+                                        <div th:text="${#temporals.format(inscription.dateInscription, 'dd/MM/yyyy')}"></div>
+                                        <small class="text-muted" th:text="${#temporals.format(inscription.dateInscription, 'HH:mm')}"></small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${inscription.etudiant.prenom + ' ' + inscription.etudiant.nom}"></div>
+                                        <div class="small">
+                                            <i class="bi bi-person-badge me-1"></i>
+                                            <span th:text="${inscription.etudiant.matricule}"></span>
+                                        </div>
+                                        <div class="small text-muted">
+                                            <i class="bi bi-envelope me-1"></i>
+                                            <span th:text="${inscription.etudiant.email}"></span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${inscription.cours.titre}"></div>
+                                        <div class="small">
+                                            <i class="bi bi-hash me-1"></i>
+                                            <span th:text="${inscription.cours.code}"></span>
+                                        </div>
+                                        <div class="small text-muted">
+                                            <i class="bi bi-people me-1"></i>
+                                            <span th:text="${inscription.cours.nombreEtudiantsInscrits}"></span>/
+                                            <span th:text="${inscription.cours.placesDisponibles}"></span> places
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div th:if="${inscription.cours.formateur != null}">
+                                            <span class="badge bg-info">
+                                                <i class="bi bi-person me-1"></i>
+                                                <span th:text="${inscription.cours.formateur.nom}"></span>
+                                            </span>
+                                            <div class="small text-muted" th:text="${inscription.cours.formateur.specialite}"></div>
+                                        </div>
+                                        <div th:unless="${inscription.cours.formateur != null}">
+                                            <span class="badge bg-warning">
+                                                <i class="bi bi-person-x me-1"></i> Non attribué
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a th:href="@{'/admin/inscriptions/' + ${inscription.id} + '/delete'}" 
+                                               class="btn btn-outline-danger" title="Supprimer"
+                                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette inscription ?')">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${inscriptions.empty}">
+                                    <td colspan="6" class="text-center py-4">
+                                        <div class="text-muted">
+                                            <i class="bi bi-inboxes display-6 d-block mb-2"></i>
+                                            Aucune inscription trouvée
+                                            <div class="mt-2">
+                                                <a th:href="@{/admin/inscriptions}" class="btn btn-outline-primary btn-sm">
+                                                    Voir toutes les inscriptions
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination (optional) -->
+                    <div th:if="${totalPages > 1}" class="mt-4">
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled' : ''">
+                                    <a class="page-link" th:href="@{/admin/inscriptions(page=${currentPage-1})}">
+                                        <i class="bi bi-chevron-left"></i> Précédent
+                                    </a>
+                                </li>
+                                <li th:each="page : ${#numbers.sequence(0, totalPages-1)}" 
+                                    class="page-item" th:classappend="${page == currentPage} ? 'active' : ''">
+                                    <a class="page-link" th:href="@{/admin/inscriptions(page=${page})}" 
+                                       th:text="${page+1}"></a>
+                                </li>
+                                <li class="page-item" th:classappend="${currentPage == totalPages-1} ? 'disabled' : ''">
+                                    <a class="page-link" th:href="@{/admin/inscriptions(page=${currentPage+1})}">
+                                        Suivant <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

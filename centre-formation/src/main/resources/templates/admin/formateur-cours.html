@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="'Cours de ' + ${formateur.prenom} + ' ' + ${formateur.nom}">Cours du Formateur</title>
+</head>
+<body>
+    <section>
+
+        <div class="container mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1>Cours du Formateur</h1>
+                    <h5 class="text-muted" th:text="${formateur.prenom} + ' ' + ${formateur.nom} + ' - ' + ${formateur.specialite}">Formateur</h5>
+                </div>
+                <div>
+                    <a th:href="@{/admin/formateurs}" class="btn btn-secondary me-2">
+                        <i class="bi bi-arrow-left me-1"></i> Retour aux Formateurs
+                    </a>
+                    <a th:href="@{/admin/formateurs/{id}/edit(id=${formateur.id})}" class="btn btn-primary">
+                        <i class="bi bi-pencil me-1"></i> Modifier Formateur
+                    </a>
+                </div>
+            </div>
+
+            <!-- Statistiques des cours -->
+            <div class="row mb-4" th:if="${cours != null and !cours.empty}">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Total Cours</h6>
+                            <h3 th:text="${cours.size()}" class="card-text">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Cours Ouverts</h6>
+                            <h3 th:text="${#aggregates.sum(cours.![estOuvertInscription ? 1 : 0])}" class="card-text">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Total Étudiants</h6>
+                            <h3 th:text="${#aggregates.sum(cours.![nombreEtudiantsInscrits != null ? nombreEtudiantsInscrits : 0])}" class="card-text">0</h3>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h6 class="card-title">Places Disponibles</h6>
+                            <h3 th:text="${#aggregates.sum(cours.![placesDisponibles != null ? placesDisponibles : 0])}" class="card-text">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Message si aucun cours -->
+            <div th:if="${cours == null or cours.empty}" class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                Ce formateur n'a aucun cours assigné pour le moment.
+            </div>
+
+            <!-- Table des cours -->
+            <div class="card" th:if="${cours != null and !cours.empty}">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Liste des Cours</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Titre</th>
+                                    <th>Période</th>
+                                    <th>Places</th>
+                                    <th>Inscrits</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="c : ${cours}">
+                                    <td th:text="${c.code}"></td>
+                                    <td th:text="${c.titre}"></td>
+                                    <td>
+                                        <small>
+                                            Du <span th:text="${#temporals.format(c.dateDebut, 'dd/MM/yyyy')}"></span><br>
+                                            Au <span th:text="${#temporals.format(c.dateFin, 'dd/MM/yyyy')}"></span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <span th:text="${c.placesDisponibles != null ? c.placesDisponibles : 0}"></span>
+                                    </td>
+                                    <td>
+                                        <span th:text="${c.nombreEtudiantsInscrits != null ? c.nombreEtudiantsInscrits : 0}"
+                                              class="badge"
+                                              th:classappend="${c.nombreEtudiantsInscrits != null and c.nombreEtudiantsInscrits == 0} ? 'bg-secondary' :
+                                                             (${c.placesDisponibles != null and c.nombreEtudiantsInscrits != null and c.nombreEtudiantsInscrits >= c.placesDisponibles} ? 'bg-danger' : 'bg-success')">
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${c.estOuvertInscription != null and c.estOuvertInscription}"
+                                              class="badge bg-success">
+                                            Ouvert
+                                        </span>
+                                        <span th:if="${c.estOuvertInscription != null and !c.estOuvertInscription}"
+                                              class="badge bg-danger">
+                                            Fermé
+                                        </span>
+                                        <span th:if="${c.estOuvertInscription == null}"
+                                              class="badge bg-secondary">
+                                            Indéfini
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a th:href="@{/admin/cours/{id}/edit(id=${c.id})}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="bi bi-pencil"></i> Modifier
+                                            </a>
+                                            <a th:href="@{/admin/cours/{id}/inscriptions(id=${c.id})}" class="btn btn-sm btn-outline-info">
+                                                <i class="bi bi-people"></i> Inscriptions
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+</body>
+</html>

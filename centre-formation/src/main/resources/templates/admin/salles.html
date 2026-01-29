@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Gestion des Salles</title>
+</head>
+<body>
+    <section>
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Gestion des Salles</h1>
+            <a th:href="@{/admin/salles/new}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Nouvelle Salle
+            </a>
+        </div>
+        
+        <!-- Cartes de statistiques -->
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h6 class="card-title">Total Salles</h6>
+                        <h3 th:text="${salles != null ? salles.size() : 0}" class="card-text">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h6 class="card-title">Salles Disponibles</h6>
+                        <h3 th:text="${sallesDisponibles != null ? sallesDisponibles : 0}" class="card-text">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <h6 class="card-title">Actions Rapides</h6>
+                        <div class="mt-2">
+                            <a th:href="@{/admin/planning}" class="btn btn-light btn-sm">Voir Planning</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recherche et filtres -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <form th:action="@{/admin/salles/search}" method="get" class="mb-3">
+                            <div class="input-group">
+                                <input type="text" name="keyword" class="form-control" 
+                                       placeholder="Rechercher une salle..." th:value="${keyword}">
+                                <button type="submit" class="btn btn-outline-primary">Rechercher</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary dropdown-toggle w-100" 
+                                    type="button" data-bs-toggle="dropdown">
+                                Filtrer par capacité
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" th:href="@{/admin/salles/capacite/20}">≥ 20 places</a></li>
+                                <li><a class="dropdown-item" th:href="@{/admin/salles/capacite/30}">≥ 30 places</a></li>
+                                <li><a class="dropdown-item" th:href="@{/admin/salles/capacite/50}">≥ 50 places</a></li>
+                                <li><a class="dropdown-item" th:href="@{/admin/salles}">Toutes</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Table des salles -->
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Numéro</th>
+                                <th>Nom</th>
+                                <th>Capacité</th>
+                                <th>Équipements</th>
+                                <th>Statut</th>
+                                <th>Séances</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="salle : ${salles}">
+                                <td th:text="${salle.numero}"></td>
+                                <td th:text="${salle.nom}"></td>
+                                <td>
+                                    <!-- CORRECTION ICI : Utilisation de th:class avec une expression complète -->
+                                    <span th:text="${salle.capacite}" 
+                                          th:class="'badge ' + (${salle.capacite} >= 50 ? 'bg-success' : (${salle.capacite} >= 30 ? 'bg-info' : 'bg-secondary'))">
+                                    </span>
+                                </td>
+                                <td>
+                                    <span th:if="${salle.equipements != null and not #strings.isEmpty(salle.equipements)}" 
+                                          th:text="${salle.equipements}"
+                                          class="small">
+                                    </span>
+                                    <span th:unless="${salle.equipements != null and not #strings.isEmpty(salle.equipements)}" 
+                                          class="text-muted">
+                                        Aucun
+                                    </span>
+                                </td>
+                                <td>
+                                    <span th:if="${salle.estDisponible}" 
+                                          class="badge bg-success">
+                                        Disponible
+                                    </span>
+                                    <span th:unless="${salle.estDisponible}" 
+                                          class="badge bg-danger">
+                                        Indisponible
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary" 
+                                          th:text="${salle.seances != null ? salle.seances.size() : 0}">
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a th:href="@{'/admin/planning/salle/' + ${salle.id}}" 
+                                           class="btn btn-sm btn-info">
+                                            <i class="bi bi-calendar"></i>
+                                        </a>
+                                        <a th:href="@{'/admin/salles/' + ${salle.id} + '/edit'}" 
+                                           class="btn btn-sm btn-warning">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a th:href="@{'/admin/salles/' + ${salle.id} + '/delete'}" 
+                                           class="btn btn-sm btn-danger"
+                                           onclick="return confirm('Supprimer cette salle ?')">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                    <div class="mt-1">
+                                        <a th:href="@{'/admin/salles/' + ${salle.id} + '/indisponible'}" 
+                                           th:if="${salle.estDisponible}"
+                                           class="btn btn-sm btn-danger btn-sm">
+                                            Indisponible
+                                        </a>
+                                        <a th:href="@{'/admin/salles/' + ${salle.id} + '/disponible'}" 
+                                           th:unless="${salle.estDisponible}"
+                                           class="btn btn-sm btn-success btn-sm">
+                                            Disponible
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr th:if="${salles == null or salles.empty}">
+                                <td colspan="7" class="text-center py-4">
+                                    <div class="text-muted">
+                                        <i class="bi bi-building display-6 d-block mb-2"></i>
+                                        Aucune salle trouvée
+                                        <div class="mt-3">
+                                            <a th:href="@{/admin/salles/new}" class="btn btn-primary btn-sm">
+                                                <i class="bi bi-plus-circle me-1"></i>Ajouter une salle
+                                            </a>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Aide et informations -->
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <i class="bi bi-info-circle me-2"></i>Informations importantes
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success rounded-circle p-2 me-3">
+                                <i class="bi bi-check-circle text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Capacité ≥ 50</h6>
+                                <small class="text-muted">Salles grandes</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-info rounded-circle p-2 me-3">
+                                <i class="bi bi-info-circle text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Capacité ≥ 30</h6>
+                                <small class="text-muted">Salles moyennes</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-secondary rounded-circle p-2 me-3">
+                                <i class="bi bi-circle text-white"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Capacité < 30</h6>
+                                <small class="text-muted">Salles petites</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-3 mb-0">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    <strong>Astuce :</strong> Une salle marquée comme "Indisponible" n'apparaîtra pas dans les options lors de la planification d'une séance.
+                </div>
+            </div>
+        </div>
+        </div>
+    </section>
+</body>
+</html>

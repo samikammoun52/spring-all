@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Inscriptions au Cours</title>
+</head>
+<body>
+    <section>
+
+        <div class="container mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Inscriptions au Cours</h1>
+                <a th:href="@{/admin/cours}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Retour aux cours
+                </a>
+            </div>
+            
+            <!-- Informations du cours -->
+            <div class="card mb-4">
+                <div class="card-header" th:classappend="${cours.estOuvertInscription != null and cours.estOuvertInscription} ? 'bg-success text-white' : 'bg-info text-white'">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="bi bi-journal-bookmark me-2"></i>
+                            <span th:text="${cours.code + ' - ' + cours.titre}"></span>
+                        </h5>
+                        <div>
+                            <span th:if="${cours.estOuvertInscription != null and cours.estOuvertInscription}" class="badge bg-light text-dark">
+                                <i class="bi bi-unlock me-1"></i> Inscriptions ouvertes
+                            </span>
+                            <span th:unless="${cours.estOuvertInscription != null and cours.estOuvertInscription}" class="badge bg-light text-dark">
+                                <i class="bi bi-lock me-1"></i> Inscriptions fermées
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <h6 class="text-muted mb-3">
+                                <i class="bi bi-card-text me-2"></i> Description
+                            </h6>
+                            <p th:if="${cours.description != null and cours.description != ''}" 
+                               th:text="${cours.description}">
+                            </p>
+                            <p th:if="${cours.description == null or cours.description == ''}" 
+                               class="text-muted fst-italic">
+                                Aucune description fournie
+                            </p>
+                            
+                            <div class="mt-4">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-person-workspace me-2"></i> Formateur
+                                </h6>
+                                <div th:if="${cours.formateur != null}">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary rounded-circle p-2 me-3">
+                                            <i class="bi bi-person text-white"></i>
+                                        </div>
+                                        <div>
+                                            <h6 class="mb-0" th:text="${cours.formateur.nom}"></h6>
+                                            <p class="text-muted mb-0" th:text="${cours.formateur.specialite}"></p>
+                                            <p class="text-muted small mb-0">
+                                                <i class="bi bi-envelope me-1"></i>
+                                                <span th:text="${cours.formateur.email}"></span>
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div th:unless="${cours.formateur != null}" class="alert alert-warning py-2">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    Aucun formateur attribué à ce cours
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <h6 class="text-muted mb-3">
+                                <i class="bi bi-graph-up me-2"></i> Statistiques
+                            </h6>
+                            <div class="row text-center">
+                                <div class="col-6 mb-3">
+                                    <div class="card border-0 bg-transparent">
+                                        <div class="card-body">
+                                            <h6 class="text-muted mb-2">Places</h6>
+                                            <h2 class="text-primary" th:text="${cours.placesDisponibles != null ? cours.placesDisponibles : 0}">0</h2>
+                                            <small class="text-muted">disponibles</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-6 mb-3">
+                                    <div class="card border-0 bg-transparent">
+                                        <div class="card-body">
+                                            <h6 class="text-muted mb-2">Inscrits</h6>
+                                            <h2 th:classappend="${cours.nombreEtudiantsInscrits == 0} ? 'text-secondary' : 
+                                                                 (${cours.nombreEtudiantsInscrits != null and cours.placesDisponibles != null and cours.nombreEtudiantsInscrits >= cours.placesDisponibles} ? 'text-danger' : 'text-success')"
+                                                th:text="${cours.nombreEtudiantsInscrits != null ? cours.nombreEtudiantsInscrits : 0}">
+                                                0
+                                            </h2>
+                                            <small class="text-muted">étudiants</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Barre de progression -->
+                            <div class="mt-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <small>Taux d'occupation</small>
+                                    <small th:text="${cours.placesDisponibles != null and cours.placesDisponibles > 0 ? (cours.nombreEtudiantsInscrits != null ? cours.nombreEtudiantsInscrits * 100 / cours.placesDisponibles : 0) : 0} + '%'">
+                                        0%
+                                    </small>
+                                </div>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar" 
+                                         role="progressbar" 
+                                         th:style="'width: ' + ${cours.placesDisponibles != null and cours.placesDisponibles > 0 ? (cours.nombreEtudiantsInscrits != null ? cours.nombreEtudiantsInscrits * 100 / cours.placesDisponibles : 0) : 0} + '%;'"
+                                         th:classappend="${cours.nombreEtudiantsInscrits == 0} ? 'bg-secondary' : 
+                                                        (${cours.nombreEtudiantsInscrits != null and cours.placesDisponibles != null and cours.nombreEtudiantsInscrits >= cours.placesDisponibles} ? 'bg-danger' : 'bg-success')"
+                                         th:text="${(cours.nombreEtudiantsInscrits != null ? cours.nombreEtudiantsInscrits : 0)} + '/' + ${(cours.placesDisponibles != null ? cours.placesDisponibles : 0)}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Dates -->
+                            <div class="mt-4">
+                                <h6 class="text-muted mb-3">
+                                    <i class="bi bi-calendar me-2"></i> Dates
+                                </h6>
+                                <ul class="list-unstyled">
+                                    <li th:if="${cours.dateDebut != null}" class="mb-2">
+                                        <i class="bi bi-calendar-event me-2 text-primary"></i>
+                                        <strong>Début :</strong>
+                                        <span th:text="${#temporals.format(cours.dateDebut, 'dd/MM/yyyy')}"></span>
+                                    </li>
+                                    <li th:if="${cours.dateFin != null}">
+                                        <i class="bi bi-calendar-check me-2 text-primary"></i>
+                                        <strong>Fin :</strong>
+                                        <span th:text="${#temporals.format(cours.dateFin, 'dd/MM/yyyy')}"></span>
+                                    </li>
+                                    <li th:if="${cours.dateDebut == null and cours.dateFin == null}" class="text-muted">
+                                        <i class="bi bi-calendar-x me-2"></i>
+                                        Aucune date spécifiée
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Étudiants inscrits -->
+            <div class="card">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-people me-2"></i> Étudiants Inscrits
+                        <span class="badge bg-primary ms-2" th:text="${cours.inscriptions != null ? cours.inscriptions.size() : 0}">0</span>
+                    </h5>
+                    <div th:if="${cours.estOuvertInscription != null and cours.estOuvertInscription and cours.placesDisponibles != null and cours.placesDisponibles > 0}" class="btn-group">
+                        <a th:href="@{'/admin/inscriptions/new?coursId=' + ${cours.id}}" 
+                           class="btn btn-sm btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i> Inscrire un étudiant
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div th:if="${cours.inscriptions != null and !cours.inscriptions.empty}" class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Matricule</th>
+                                    <th>Étudiant</th>
+                                    <th>Contact</th>
+                                    <th>Date d'inscription</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="inscription : ${cours.inscriptions}">
+                                    <td>
+                                        <span class="badge bg-secondary" th:text="${inscription.etudiant != null ? inscription.etudiant.matricule : 'N/A'}"></span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold" th:text="${inscription.etudiant != null ? inscription.etudiant.prenom + ' ' + inscription.etudiant.nom : 'Étudiant inconnu'}"></div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar me-1"></i>
+                                            Inscrit depuis 
+                                            <span th:text="${inscription.dateInscription != null ? #temporals.format(inscription.dateInscription, 'dd/MM/yyyy') : 'Date inconnue'}"></span>
+                                        </small>
+                                    </td>
+                                    <td>
+                                        <div class="small" th:if="${inscription.etudiant != null and inscription.etudiant.email != null}">
+                                            <i class="bi bi-envelope me-1"></i>
+                                            <span th:text="${inscription.etudiant.email}"></span>
+                                        </div>
+                                        <div class="small text-muted" th:unless="${inscription.etudiant != null and inscription.etudiant.email != null}">
+                                            <i class="bi bi-envelope me-1"></i>
+                                            Email non disponible
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div th:text="${inscription.dateInscription != null ? #temporals.format(inscription.dateInscription, 'dd/MM/yyyy') : ''}"></div>
+                                        <small class="text-muted" th:text="${inscription.dateInscription != null ? #temporals.format(inscription.dateInscription, 'HH:mm') : ''}"></small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a th:href="@{'/admin/etudiants/' + ${inscription.etudiant != null ? inscription.etudiant.id : ''}}" 
+                                               class="btn btn-outline-info" title="Voir l'étudiant"
+                                               th:if="${inscription.etudiant != null}">
+                                                <i class="bi bi-eye-fill"></i>
+                                            </a>
+                                            <a th:href="@{'/admin/inscriptions/desinscrire/' + ${inscription.etudiant != null ? inscription.etudiant.id : ''} + '/' + ${cours.id}}" 
+                                               class="btn btn-outline-danger" title="Désinscrire"
+                                               onclick="return confirm('Êtes-vous sûr de vouloir désinscrire cet étudiant de ce cours ?')"
+                                               th:if="${inscription.etudiant != null}">
+                                                <i class="bi bi-person-dash-fill"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div th:if="${cours.inscriptions == null or cours.inscriptions.empty}" 
+                         class="text-center py-5">
+                        <div class="text-muted">
+                            <i class="bi bi-people display-6 d-block mb-3"></i>
+                            <h5>Aucun étudiant inscrit</h5>
+                            <p class="mb-0">Aucun étudiant n'est actuellement inscrit à ce cours.</p>
+                            <div th:if="${cours.estOuvertInscription != null and cours.estOuvertInscription and cours.placesDisponibles != null and cours.placesDisponibles > 0}" class="mt-3">
+                                <a th:href="@{'/admin/inscriptions/new?coursId=' + ${cours.id}}" 
+                                   class="btn btn-primary">
+                                    <i class="bi bi-plus-circle me-1"></i> Inscrire un étudiant
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Ajouter un étudiant (version simplifiée) -->
+            <div th:if="${cours.estOuvertInscription != null and cours.estOuvertInscription and cours.placesDisponibles != null and cours.placesDisponibles > 0 and etudiants != null and !etudiants.empty}" 
+                 class="card mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person-plus me-2"></i> Inscrire un nouvel étudiant
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form th:action="@{'/admin/inscriptions/inscrire/' + ${cours.id}}" method="get" 
+                          class="row g-3">
+                        <div class="col-md-8">
+                            <select name="etudiantId" class="form-select" required>
+                                <option value="">Sélectionner un étudiant...</option>
+                                <option th:each="etudiant : ${etudiants}"
+                                        th:value="${etudiant.id}"
+                                        th:text="${etudiant.prenom + ' ' + etudiant.nom + ' - ' + etudiant.matricule}"
+                                        th:disabled="${etudiant.estInscritAuCours != null ? etudiant.estInscritAuCours(cours) : false}">
+                                    Étudiant
+                                </option>
+                            </select>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Seuls les étudiants non déjà inscrits à ce cours sont affichés
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-check-circle me-1"></i> Inscrire
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Liste des étudiants disponibles -->
+                    <div th:if="${etudiantsDisponibles != null and !etudiantsDisponibles.empty}" 
+                         class="mt-4">
+                        <h6 class="text-muted mb-3">
+                            <i class="bi bi-list-check me-2"></i> Étudiants disponibles
+                        </h6>
+                        <div class="row">
+                            <div th:each="etudiant : ${etudiantsDisponibles}" 
+                                 class="col-md-6 col-lg-4 mb-2">
+                                <div class="card border border-success h-100">
+                                    <div class="card-body p-3">
+                                        <h6 class="card-title mb-1" 
+                                            th:text="${etudiant.prenom + ' ' + etudiant.nom}"></h6>
+                                        <p class="card-text small text-muted mb-1">
+                                            <i class="bi bi-person-badge me-1"></i>
+                                            <span th:text="${etudiant.matricule}"></span>
+                                        </p>
+                                        <p class="card-text small text-muted mb-2">
+                                            <i class="bi bi-envelope me-1"></i>
+                                            <span th:text="${etudiant.email}"></span>
+                                        </p>
+                                        <a th:href="@{'/admin/inscriptions/inscrire/' + ${cours.id} + '?etudiantId=' + ${etudiant.id}}"
+                                           class="btn btn-sm btn-outline-success w-100">
+                                            <i class="bi bi-plus-circle me-1"></i> Inscrire
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

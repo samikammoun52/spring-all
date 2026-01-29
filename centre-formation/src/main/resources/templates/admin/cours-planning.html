@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Planning Cours</title>
+</head>
+<body>
+    <section>
+        <div class="container mt-4">
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">
+                                <i class="bi bi-book me-2"></i>
+                                <span th:text="${cours.code}"></span> - <span th:text="${cours.titre}"></span>
+                            </h5>
+                            <small>Planning des séances</small>
+                        </div>
+                        <a th:href="@{/admin/cours}" class="btn btn-light btn-sm">
+                            <i class="bi bi-arrow-left"></i> Cours
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Info cours -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Formateur :</strong> 
+                                <span th:if="${cours.formateur != null}" th:text="${cours.formateur.nom}"></span>
+                                <span th:unless="${cours.formateur != null}" class="text-muted">Non assigné</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Séances :</strong> 
+                                <span th:text="${seances != null ? seances.size() : 0}"></span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Liste séances -->
+                    <h6 class="border-bottom pb-2 mb-3">
+                        <i class="bi bi-calendar-event me-2"></i>Séances
+                    </h6>
+                    
+                    <div th:if="${seances != null and not seances.empty}">
+                        <div class="list-group">
+                            <div th:each="seance : ${seances}" class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div>
+                                            <strong th:text="${#temporals.format(seance.dateSeance, 'dd/MM/yyyy')}"></strong>
+                                            <span class="ms-3" th:text="${seance.heureDebut} + ' - ' + ${seance.heureFin}"></span>
+                                        </div>
+                                        <div class="mt-1">
+                                            <small class="text-muted">
+                                                <i class="bi bi-building me-1"></i>
+                                                <span th:text="${seance.salle.nom}"></span> | 
+                                                <span th:text="${seance.typeSeance}"></span>
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div>
+                                            <span th:if="${seance.estConfirme}" class="badge bg-success">Confirmé</span>
+                                            <span th:unless="${seance.estConfirme}" class="badge bg-warning">À confirmer</span>
+                                        </div>
+                                        <div class="mt-1">
+                                            <a th:href="@{'/admin/planning/' + ${seance.id} + '/edit'}" 
+                                               class="btn btn-sm btn-outline-warning">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div th:if="${seances == null or seances.empty}" class="text-center py-4">
+                        <p class="text-muted mb-3">Aucune séance planifiée</p>
+                        <a th:href="@{/admin/planning/new}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-calendar-plus me-1"></i>Planifier une séance
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-footer">
+                    <a th:href="@{/admin/planning/new}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-calendar-plus me-1"></i> Ajouter une séance
+                    </a>
+                </div>
+            </div>
+            
+        </div>
+    </section>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${formateurDTO.id != null} ? 'Modifier Formateur' : 'Nouveau Formateur'">
+        Nouveau Formateur
+    </title>
+</head>
+<body>
+    <section>
+
+        <div class="container mt-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h4 mb-0" th:text="${formateurDTO.id != null} ? 'Modifier le Formateur' : 'Nouveau Formateur'">
+                        Nouveau Formateur
+                    </h1>
+                </div>
+                
+                <div class="card-body">
+                    <form th:action="${formateurDTO.id != null} ? 
+                                     @{'/admin/formateurs/' + ${formateurDTO.id}} : 
+                                     @{/admin/formateurs}" 
+                          method="post"
+                          th:object="${formateurDTO}"
+                          >
+                        
+                        <input type="hidden" th:field="*{id}" 
+                               th:if="${formateurDTO.id != null}">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nom" class="form-label">
+                                    <i class="bi bi-person-vcard me-1"></i> Nom *
+                                </label>
+                                <input type="text" class="form-control" id="nom" th:field="*{nom}" 
+                                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" 
+                                     th:errors="*{nom}">
+                                    Erreur nom
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="prenom" class="form-label">
+                                    <i class="bi bi-person me-1"></i> Prénom *
+                                </label>
+                                <input type="text" class="form-control" id="prenom" th:field="*{prenom}"
+                                       th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('prenom')}"
+                                     th:errors="*{prenom}">
+                                    Erreur prénom
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="specialite" class="form-label">
+                                    <i class="bi bi-award me-1"></i> Spécialité *
+                                </label>
+                                <input type="text" class="form-control" id="specialite" th:field="*{specialite}"
+                                       th:classappend="${#fields.hasErrors('specialite')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('specialite')}" 
+                                     th:errors="*{specialite}">
+                                    Erreur spécialité
+                                </div>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Ex: Informatique, Réseaux, IA, Mathématiques, etc.
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="bi bi-envelope me-1"></i> Email *
+                                </label>
+                                <input type="email" class="form-control" id="email" th:field="*{email}"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" 
+                                     th:errors="*{email}">
+                                    Erreur email
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="motDePasse" class="form-label">
+                                    <i class="bi bi-lock me-1"></i> Mot de passe 
+                                    <span th:if="${formateurDTO.id == null}">*</span>
+                                    <span th:if="${formateurDTO.id != null}" class="text-muted small">(laisser vide pour ne pas modifier)</span>
+                                </label>
+                                <input type="password" class="form-control" id="motDePasse" th:field="*{motDePasse}"
+                                       th:classappend="${#fields.hasErrors('motDePasse')} ? 'is-invalid' : ''"
+                                       th:required="${formateurDTO.id == null}">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('motDePasse')}" 
+                                     th:errors="*{motDePasse}">
+                                    Erreur mot de passe
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Afficher les cours du formateur en mode édition -->
+                        <div th:if="${formateur != null}">
+                            <div class="mb-4">
+                                <label class="form-label">
+                                    <i class="bi bi-book me-1"></i> Cours dispensés :
+                                </label>
+                                <div th:if="${!formateur.cours.empty}">
+                                    <div class="list-group">
+                                        <div th:each="cours : ${formateur.cours}" 
+                                             class="list-group-item d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong th:text="${cours.code}"></strong> - 
+                                                <span th:text="${cours.titre}"></span>
+                                                <div class="text-muted small" 
+                                                     th:if="${cours.description != null and cours.description != ''}"
+                                                     th:text="${cours.description}"></div>
+                                            </div>
+                                            <div>
+                                                <span class="badge bg-success me-2">
+                                                    <i class="bi bi-check-circle me-1"></i> Actif
+                                                </span>
+                                                <a th:href="@{'/admin/cours/' + ${cours.id}}" 
+                                                   class="btn btn-sm btn-outline-info">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div th:if="${formateur.cours.empty}">
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-info-circle me-2"></i>
+                                        Aucun cours attribué à ce formateur
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi" th:classappend="${formateurDTO != null and formateurDTO.id != null} ? 
+                                            'bi-check-circle' : 'bi-plus-circle'"></i>
+                                <span th:text="${formateurDTO != null and formateurDTO.id != null} ? 'Mettre à jour' : 'Créer'">
+                                    Créer
+                                </span>
+                            </button>
+                            <a th:href="@{/admin/formateurs}" class="btn btn-secondary ms-2">
+                                <i class="bi bi-x-circle me-1"></i> Annuler
+                            </a>
+                            
+                            <!-- Lien pour attribuer des cours en mode édition -->
+                            <a th:href="@{'/admin/cours/attribuer/' + ${formateurDTO.id}}" 
+                               th:if="${formateurDTO != null and formateurDTO.id != null}"
+                               class="btn btn-info ms-2">
+                                <i class="bi bi-book-plus me-1"></i> Attribuer des Cours
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

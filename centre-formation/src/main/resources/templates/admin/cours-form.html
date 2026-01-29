@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${coursDTO != null and coursDTO.id != null} ? 'Modifier Cours' : 'Nouveau Cours'">
+        Nouveau Cours
+    </title>
+</head>
+<body>
+    <section>
+        
+        <div class="container mt-4">
+            <div class="card">
+                <div class="card-header" th:classappend="${coursDTO != null and coursDTO.id != null} ? 'bg-warning text-dark' : 'bg-primary text-white'">
+                    <h1 class="h4 mb-0">
+                        <i class="bi" th:classappend="${coursDTO != null and coursDTO.id != null} ? 'bi-pencil' : 'bi-plus-circle'"></i>
+                        <span th:if="${coursDTO != null and coursDTO.id != null}">Modifier le Cours</span>
+                        <span th:if="${coursDTO == null or coursDTO.id == null}">Nouveau Cours</span>
+                    </h1>
+                </div>
+                
+                <div class="card-body">
+                    <form th:action="${coursDTO != null and coursDTO.id != null} ? 
+                                     @{'/admin/cours/' + ${coursDTO.id}} : 
+                                     @{/admin/cours}" 
+                          method="post"
+                          th:object="${coursDTO}"
+                          class="needs-validation" novalidate>
+                        
+                        <!-- Hidden ID field for updates -->
+                        <input type="hidden" th:field="*{id}" 
+                               th:if="${coursDTO != null and coursDTO.id != null}">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="code" class="form-label">
+                                    <i class="bi bi-hash me-1"></i> Code du cours *
+                                </label>
+                                <input type="text" class="form-control" id="code" th:field="*{code}" 
+                                       th:classappend="${#fields.hasErrors('code')} ? 'is-invalid' : ''"
+                                       required
+                                       placeholder="Ex: MATH101, INFO202">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('code')}" 
+                                     th:errors="*{code}">
+                                    Erreur code
+                                </div>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Code unique identifiant le cours
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="titre" class="form-label">
+                                    <i class="bi bi-card-heading me-1"></i> Titre *
+                                </label>
+                                <input type="text" class="form-control" id="titre" th:field="*{titre}"
+                                       th:classappend="${#fields.hasErrors('titre')} ? 'is-invalid' : ''"
+                                       required
+                                       placeholder="Ex: Mathématiques Avancées, Programmation Java">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('titre')}" 
+                                     th:errors="*{titre}">
+                                    Erreur titre
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label for="description" class="form-label">
+                                    <i class="bi bi-card-text me-1"></i> Description
+                                </label>
+                                <textarea class="form-control" id="description" th:field="*{description}" 
+                                          rows="3" 
+                                          placeholder="Description détaillée du cours, objectifs, prérequis..."></textarea>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Description optionnelle du contenu du cours
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="formateurId" class="form-label">
+                                    <i class="bi bi-person-badge me-1"></i> Formateur *
+                                </label>
+                                <select class="form-select" id="formateurId" th:field="*{formateurId}"
+                                        th:classappend="${#fields.hasErrors('formateurId')} ? 'is-invalid' : ''"
+                                        required>
+                                    <option value="">Sélectionner un formateur...</option>
+                                    <option th:each="formateur : ${formateurs}"
+                                            th:value="${formateur.id}"
+                                            th:text="${formateur.nom} + ' - ' + ${formateur.specialite}">
+                                        Formateur
+                                    </option>
+                                </select>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('formateurId')}" 
+                                     th:errors="*{formateurId}">
+                                    Erreur formateur
+                                </div>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    <span th:if="${formateurs != null}">
+                                        <span th:text="${formateurs.size()}"></span> formateurs disponibles
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="placesDisponibles" class="form-label">
+                                    <i class="bi bi-people me-1"></i> Places disponibles *
+                                </label>
+                                <input type="number" class="form-control" id="placesDisponibles" 
+                                       th:field="*{placesDisponibles}"
+                                       th:classappend="${#fields.hasErrors('placesDisponibles')} ? 'is-invalid' : ''"
+                                       min="1" max="200" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('placesDisponibles')}" 
+                                     th:errors="*{placesDisponibles}">
+                                    Erreur places
+                                </div>
+                                <div th:if="${coursDTO != null and coursDTO.id != null and nombreInscrits != null}" 
+                                     class="alert alert-info py-2 mt-2">
+                                    <i class="bi bi-exclamation-circle me-2"></i>
+                                    <strong>Note :</strong> Actuellement 
+                                    <span class="badge bg-primary" th:text="${nombreInscrits}"></span> 
+                                    étudiants inscrits. Réduire les places peut affecter les inscriptions existantes.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="dateDebut" class="form-label">
+                                    <i class="bi bi-calendar-event me-1"></i> Date de début
+                                </label>
+                                <input type="date" class="form-control" id="dateDebut" th:field="*{dateDebut}">
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Date optionnelle de début du cours
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="dateFin" class="form-label">
+                                    <i class="bi bi-calendar-check me-1"></i> Date de fin
+                                </label>
+                                <input type="date" class="form-control" id="dateFin" th:field="*{dateFin}">
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Date optionnelle de fin du cours
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12 mb-4">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" 
+                                           id="estOuvertInscription" th:field="*{estOuvertInscription}"
+                                           style="width: 3em; height: 1.5em;">
+                                    <label class="form-check-label ms-2" for="estOuvertInscription">
+                                        <i class="bi bi-unlock me-1"></i> Cours ouvert aux inscriptions
+                                    </label>
+                                </div>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Si activé, les étudiants pourront s'inscrire à ce cours
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi" th:classappend="${coursDTO != null and coursDTO.id != null} ? 
+                                            'bi-check-circle' : 'bi-plus-circle'"></i>
+                                <span th:if="${coursDTO != null and coursDTO.id != null}">Mettre à jour</span>
+                                <span th:if="${coursDTO == null or coursDTO.id == null}">Créer</span>
+                            </button>
+                            <a th:href="@{/admin/cours}" class="btn btn-secondary ms-2">
+                                <i class="bi bi-x-circle me-1"></i> Annuler
+                            </a>
+                            
+                            <!-- Link to view inscriptions only in edit mode -->
+                            <a th:href="@{'/admin/cours/' + ${coursDTO.id} + '/inscriptions'}" 
+                               th:if="${coursDTO != null and coursDTO.id != null}"
+                               class="btn btn-info ms-2">
+                                <i class="bi bi-people-fill me-1"></i> Voir les inscriptions
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Informations supplémentaires pour l'édition -->
+            <div th:if="${coursDTO != null and coursDTO.id != null}" class="card mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i> Informations supplémentaires
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-calendar-week me-2"></i> Dates importantes
+                            </h6>
+                            <ul class="list-unstyled">
+                                <li th:if="${coursDTO.dateDebut != null}">
+                                    <strong>Début :</strong> 
+                                    <span th:text="${#temporals.format(coursDTO.dateDebut, 'dd/MM/yyyy')}"></span>
+                                </li>
+                                <li th:if="${coursDTO.dateFin != null}">
+                                    <strong>Fin :</strong> 
+                                    <span th:text="${#temporals.format(coursDTO.dateFin, 'dd/MM/yyyy')}"></span>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted mb-2">
+                                <i class="bi bi-bar-chart me-2"></i> Statistiques
+                            </h6>
+                            <ul class="list-unstyled">
+                                <li th:if="${nombreInscrits != null}">
+                                    <strong>Inscrits actuels :</strong> 
+                                    <span class="badge" th:classappend="${nombreInscrits > 0} ? 'bg-success' : 'bg-secondary'"
+                                          th:text="${nombreInscrits}"></span>
+                                </li>
+                                <li>
+                                    <strong>Statut :</strong> 
+                                    <span th:if="${coursDTO.estOuvertInscription}" class="badge bg-success">
+                                        <i class="bi bi-unlock me-1"></i> Ouvert
+                                    </span>
+                                    <span th:unless="${coursDTO.estOuvertInscription}" class="badge bg-danger">
+                                        <i class="bi bi-lock me-1"></i> Fermé
+                                    </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

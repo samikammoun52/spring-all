@@ -1,0 +1,4 @@
+com\app\notification\NotificationServiceApplication.class
+com\app\notification\controller\NotificationController.class
+com\app\notification\config\MailConfig.class
+com\app\notification\service\NotificationService.class

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/layout :: head('Tableau de Bord')">
+    <title>Dashboard Admin</title>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav th:replace="fragments/layout :: nav"></nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        
+        <!-- Dashboard Content -->
+        <section>
+            <!-- Page Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h2 mb-1">
+                        <i class="bi bi-speedometer2 text-primary me-2"></i>
+                        Tableau de Bord Administrateur
+                    </h1>
+                    <p class="text-muted mb-0">
+                        <i class="bi bi-calendar-check me-1"></i>
+                        Bienvenue, <span sec:authentication="name"></span>
+                    </p>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-outline-primary">
+                        <i class="bi bi-download me-1"></i> Exporter
+                    </button>
+                    <button class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-1"></i> Rapport
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-4">
+                    <div class="card text-white bg-primary">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="card-title">Étudiants</h5>
+                                    <h2 class="card-text display-6" th:text="${totalEtudiants}">0</h2>
+                                    <small>Total inscrits</small>
+                                </div>
+                                <div class="display-4">
+                                    <i class="bi bi-people"></i>
+                                </div>
+                            </div>
+                            <a th:href="@{/admin/etudiants}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-4">
+                    <div class="card text-white bg-success">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="card-title">Formateurs</h5>
+                                   <h2 class="card-text display-6" th:text="${totalFormateurs}">0</h2>
+                                    <small>En activité</small>
+                                </div>
+                                <div class="display-4">
+                                    <i class="bi bi-person-badge"></i>
+                                </div>
+                            </div>
+                            <a th:href="@{/admin/formateurs}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+               
+                
+                <div class="col-md-3 mb-4">
+                    <div class="card text-white bg-warning">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="card-title">Cours</h5>
+                                    <h2 class="card-text display-6" th:text="${totalCours}" >0</h2>
+                                    <small>Disponibles</small>
+                                </div>
+                                <div class="display-4">
+                                    <i class="bi bi-journal-text"></i>
+                                </div>
+                            </div>
+                            <a th:href="@{/admin/cours}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-3 mb-4">
+                    <div class="card text-white bg-info">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="card-title">Inscriptions</h5>
+                                    <h2 class="card-text display-6" th:text="${totalInscriptions}">0</h2>
+                                    <small>Ce mois</small>
+                                </div>
+                                <div class="display-4">
+                                    <i class="bi bi-clipboard-check"></i>
+                                </div>
+                            </div>
+                            <a th:href="@{/admin/inscriptions}" class="stretched-link"></a>
+                        </div>
+                    </div>
+                </div>
+                
+               <div class="col-md-3 mb-4">
+			    <div class="card text-white bg-primary">
+			        <div class="card-body">
+			            <div class="d-flex justify-content-between align-items-center">
+			                <div>
+			                    <h5 class="card-title">Notes</h5>
+			                    <h2 class="card-text display-6" th:text="${totalNotes}">0</h2>
+			                    <p class="card-text mb-1" th:if="${statsNotes != null}">
+			                        Moyenne: <span th:text="${#numbers.formatDecimal(statsNotes.moyenneGeneraleCentres, 1, 2)}"></span>
+			                    </p>
+			                </div>
+			                <div class="display-4">
+			                    <i class="bi bi-journal-text"></i> <!-- ou bi-clipboard-data -->
+			                </div>
+			            </div>
+			            <a th:href="@{/admin/notes}" class="stretched-link"></a>
+			        </div>
+			    </div>
+			</div>
+			
+			<div class="col-md-3 mb-4">
+			    <div class="card text-white bg-success">
+			        <div class="card-body">
+			            <div class="d-flex justify-content-between align-items-center">
+			                <div>
+			                    <h5 class="card-title">Séances</h5>
+			                    <h2 class="card-text display-6" th:text="${totalSeances}">0</h2>
+			                    <p class="card-text mb-1">
+			                        En cours: <span th:text="${seancesEnCours}"></span>
+			                    </p>
+			                </div>
+			                <div class="display-4">
+			                    <i class="bi bi-calendar-event"></i> <!-- ou bi-calendar-week -->
+			                </div>
+			            </div>
+			            <a th:href="@{/admin/planning}" class="stretched-link"></a>
+			        </div>
+			    </div>
+			</div>
+			
+			<div class="col-md-3 mb-4">
+			    <div class="card text-white bg-warning">
+			        <div class="card-body">
+			            <div class="d-flex justify-content-between align-items-center">
+			                <div>
+			                    <h5 class="card-title">Salles</h5>
+			                    <h2 class="card-text display-6" th:text="${totalSalles}">0</h2>
+			                    <p class="card-text mb-1">
+			                        <br>
+			                    </p>
+			                </div>
+			                <div class="display-4">
+			                    <i class="bi bi-building"></i> <!-- ou bi-door-closed -->
+			                </div>
+			            </div>
+			            <a th:href="@{/admin/salles}" class="stretched-link"></a>
+			        </div>
+			    </div>
+			</div>
+            
+            <!-- Ajouter cette section après les cartes -->
+			<div class="row mt-4">
+			    <div class="col-md-6">
+			        <div class="card">
+			            <div class="card-header">
+			                <h5>Inscriptions Récentes</h5>
+			            </div>
+			            <div class="card-body">
+			                <div th:if="${inscriptionsRecentes.empty}">
+			                    <p class="text-muted">Aucune inscription récente</p>
+			                </div>
+			                <ul class="list-group list-group-flush" th:unless="${inscriptionsRecentes.empty}">
+			                    <li th:each="inscription : ${inscriptionsRecentes}" 
+			                        class="list-group-item d-flex justify-content-between">
+			                        <div>
+			                            <strong th:text="${inscription.etudiant.prenom + ' ' + inscription.etudiant.nom}"></strong>
+			                            <br>
+			                            <small th:text="${inscription.cours.titre}"></small>
+			                        </div>
+			                        <small th:text="${#temporals.format(inscription.dateInscription, 'dd/MM HH:mm')}"></small>
+			                    </li>
+			                </ul>
+			            </div>
+			        </div>
+			    </div>
+			    
+			    <div class="col-md-6">
+			        <div class="card">
+			            <div class="card-header">
+			                <h5>Séances en cours</h5>
+			            </div>
+			            <div class="card-body">
+			                <div th:if="${seancesEnCours == 0}">
+			                    <p class="text-muted">Aucune séance en cours</p>
+			                </div>
+			                <div th:if="${seancesEnCours > 0}">
+			                    <p><strong th:text="${seancesEnCours}"></strong> séances en cours actuellement</p>
+			                    <div class="alert alert-warning">
+			                        <i class="bi bi-exclamation-triangle"></i>
+			                        Vérifier les présences
+			                    </div>
+			                </div>
+			            </div>
+			        </div>
+			    </div>
+			    
+			    
+			</div>
+            
+            
+            <div class="row mt-4">
+			    <div class="col-md-6">
+			        <div class="card">
+			            <div class="card-header">
+			                <h5>Séances à venir</h5>
+			            </div>
+			            <div class="card-body">
+			                <div th:if="${seancesFutures == 0}">
+			                    <p class="text-muted">Aucune séance à venir</p>
+			                </div>
+			                <div th:if="${seancesFutures > 0}">
+			                    <p><strong th:text="${seancesFutures}"></strong> séances planifiées</p>
+			                    <a th:href="@{/admin/planning}" class="btn btn-sm btn-primary">Voir le planning</a>
+			                </div>
+			            </div>
+			        </div>
+			    </div>
+			    
+			    <div class="col-md-6">
+			        <div class="card">
+			            <div class="card-header">
+			                <h5>Statistiques des Cours</h5>
+			            </div>
+			            <div class="card-body">
+			                <div class="row">
+			                    <div class="col-6">
+			                        <div class="d-flex align-items-center">
+			                            <div class="bg-success rounded-circle p-3 me-3">
+			                                <i class="bi bi-door-open text-white"></i>
+			                            </div>
+			                            <div>
+			                                <h6 class="mb-0" th:text="${coursOuverts}">0</h6>
+			                                <small>Cours ouverts</small>
+			                            </div>
+			                        </div>
+			                    </div>
+			                    <div class="col-6">
+			                        <div class="d-flex align-items-center">
+			                            <div class="bg-danger rounded-circle p-3 me-3">
+			                                <i class="bi bi-exclamation-triangle text-white"></i>
+			                            </div>
+			                            <div>
+			                                <h6 class="mb-0" th:text="${coursPresqueComplets}">0</h6>
+			                                <small>Presque complets</small>
+			                            </div>
+			                        </div>
+			                    </div>
+			                    
+			                </div>
+			                <br>
+			            </div>
+			        </div>
+			    </div>
+			</div>
+            
+            
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-lightning-charge text-warning me-2"></i>
+                                Actions Rapides
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-grid gap-2">
+                                <a th:href="@{/admin/etudiants/new}" class="btn btn-primary">
+                                    <i class="bi bi-person-plus me-2"></i>
+                                    Ajouter un Étudiant
+                                </a>
+                                <a th:href="@{/admin/formateurs/new}" class="btn btn-success">
+                                    <i class="bi bi-person-badge me-2"></i>
+                                    Ajouter un Formateur
+                                </a>
+                                <a th:href="@{/admin/cours/new}" class="btn btn-warning">
+                                    <i class="bi bi-journal-plus me-2"></i>
+                                    Créer un Cours
+                                </a>
+                                <a th:href="@{/admin/inscriptions/new}" class="btn btn-info">
+                                    <i class="bi bi-calendar-plus me-2"></i>
+                                    Planifier une Session
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <i class="bi bi-clock-history text-primary me-2"></i>
+                                Activité Récente
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="list-group list-group-flush">
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="avatar-sm bg-light-primary rounded-circle d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-person-fill text-primary"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-1">Nouvel étudiant inscrit</h6>
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i> Il y a 2 heures
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="avatar-sm bg-light-success rounded-circle d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-person-badge text-success"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-1">Nouveau formateur ajouté</h6>
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i> Il y a 1 jour
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="list-group-item border-0 px-0">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-shrink-0">
+                                            <div class="avatar-sm bg-light-warning rounded-circle d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-journal-text text-warning"></i>
+                                            </div>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <h6 class="mb-1">Cours publié</h6>
+                                            <small class="text-muted">
+                                                <i class="bi bi-clock me-1"></i> Il y a 3 jours
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-center mt-3">
+                                <a href="#" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-arrow-right-circle me-1"></i> Voir toute l'activité
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    
+    <!-- Scripts -->
+    <div th:replace="fragments/layout :: scripts"></div>
+</body>
+</html>

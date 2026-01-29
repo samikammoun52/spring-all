@@ -1,0 +1,41 @@
+/* Minimal custom styles - Bootstrap handles most styling */
+
+body {
+  background-color: #f8f9fa;
+}
+
+/* Ensure content doesn't hide behind fixed navbar */
+.container-fluid {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+/* Card hover effect */
+.card {
+  transition: box-shadow 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Active nav link styling */
+.navbar-dark .navbar-nav .nav-link.active {
+  font-weight: 600;
+}
+
+/* Table improvements */
+.table th {
+  font-weight: 600;
+  color: #495057;
+}
+
+/* Button improvements */
+.btn {
+  font-weight: 500;
+}
+
+/* Badge in cards */
+.card-header .badge {
+  font-weight: 500;
+}

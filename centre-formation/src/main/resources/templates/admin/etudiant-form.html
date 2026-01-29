@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title th:text="${etudiantDTO.id != null} ? 'Modifier Étudiant' : 'Nouvel Étudiant'">
+        Nouvel Étudiant
+    </title>
+</head>
+<body>
+    <section>
+        
+        <div class="container mt-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h4 mb-0" th:text="${etudiantDTO.id != null} ? 'Modifier l\'Étudiant' : 'Nouvel Étudiant'">
+                        Nouvel Étudiant
+                    </h1>
+                </div>
+                
+                <div class="card-body">
+                    <form th:action="${etudiantDTO.id != null} ? 
+                                     @{'/admin/etudiants/' + ${etudiantDTO.id}} : 
+                                     @{/admin/etudiants}" 
+                          method="post"
+                          th:object="${etudiantDTO}">
+                        
+                        <input type="hidden" th:field="*{id}" th:if="${etudiantDTO.id != null}">
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="matricule" class="form-label">Matricule *</label>
+                                <input type="text" class="form-control" id="matricule" th:field="*{matricule}" 
+                                       th:classappend="${#fields.hasErrors('matricule')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('matricule')}" 
+                                     th:errors="*{matricule}">
+                                    Erreur matricule
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="email" th:field="*{email}"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" 
+                                     th:errors="*{email}">
+                                    Erreur email
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="nom" class="form-label">Nom *</label>
+                                <input type="text" class="form-control" id="nom" th:field="*{nom}"
+                                       th:classappend="${#fields.hasErrors('nom')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('nom')}" 
+                                     th:errors="*{nom}">
+                                    Erreur nom
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="prenom" class="form-label">Prénom *</label>
+                                <input type="text" class="form-control" id="prenom" th:field="*{prenom}"
+                                       th:classappend="${#fields.hasErrors('prenom')} ? 'is-invalid' : ''"
+                                       required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('prenom')}" 
+                                     th:errors="*{prenom}">
+                                    Erreur prénom
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="motDePasse" class="form-label">
+                                    <span th:text="${etudiantDTO.id != null} ? 'Nouveau mot de passe (laisser vide si inchangé)' : 'Mot de passe *'">
+                                        Mot de passe
+                                    </span>
+                                </label>
+                                <input type="password" class="form-control" id="motDePasse" th:field="*{motDePasse}"
+                                       th:required="${etudiantDTO.id == null}">
+                                <div class="form-text" th:if="${etudiantDTO.id != null}">
+                                    Laisser vide pour ne pas changer le mot de passe
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3" th:if="${etudiantDTO.id == null}">
+                                <label for="dateInscription" class="form-label">Date d'inscription</label>
+                                <input type="date" class="form-control" id="dateInscription" th:field="*{dateInscription}">
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi" th:classappend="${etudiantDTO.id != null} ? 'bi-check-circle' : 'bi-plus-circle'"></i>
+                                <span th:text="${etudiantDTO.id != null} ? 'Mettre à jour' : 'Créer'">
+                                    Créer
+                                </span>
+                            </button>
+                            <a th:href="@{/admin/etudiants}" class="btn btn-secondary ms-2">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::title}, ~{::section})}">
+<head>
+    <title>Emploi du Temps Étudiant</title>
+</head>
+<body>
+    <section>
+     <div class="container mt-4">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Emploi du Temps - <span th:text="${etudiant.prenom + ' ' + etudiant.nom}"></span></h1>
+            <a th:href="@{/admin/etudiants}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Retour aux étudiants
+            </a>
+        </div>
+        
+        <!-- Informations étudiant -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>Matricule :</strong> <span th:text="${etudiant.matricule}"></span></p>
+                        <p><strong>Email :</strong> <span th:text="${etudiant.email}"></span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Cours inscrits :</strong> <span th:text="${etudiant.inscriptions.size()}"></span></p>
+                        <p><strong>Moyenne générale :</strong> 
+                            <span th:text="${#numbers.formatDecimal(etudiant.moyenneGenerale, 1, 2)}"
+                                  class="badge" 
+                                  th:classappend="${etudiant.moyenneGenerale >= 15} ? 'bg-success' : (${etudiant.moyenneGenerale >= 10} ? 'bg-info' : 'bg-warning')">
+                            </span>
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <!-- Formulaire de période -->
+                        <form th:action="@{'/admin/planning/etudiant/' + ${etudiant.id}}" method="get" 
+                              class="row g-3">
+                            <div class="col-md-6">
+                                <label for="debut" class="form-label">Du</label>
+                                <input type="date" id="debut" name="debut" class="form-control"
+                                       th:value="${debut != null ? #temporals.format(debut, 'yyyy-MM-dd') : #temporals.format(today, 'yyyy-MM-dd')}">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fin" class="form-label">Au</label>
+                                <input type="date" id="fin" name="fin" class="form-control"
+                                       th:value="${fin != null ? #temporals.format(fin, 'yyyy-MM-dd') : #temporals.format(today.plusDays(7), 'yyyy-MM-dd')}">
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-search"></i> Voir période
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Emploi du temps -->
+        <div th:each="jour : ${emploiDuTemps.jours}" class="card mb-3">
+            <div class="card-header" 
+                 th:classappend="${jour.date.isEqual(today)} ? 'bg-success text-white' : ''">
+                <h5 class="mb-0" th:text="${jour.jourSemaine + ' ' + #temporals.format(jour.date, 'dd/MM/yyyy')}">
+                </h5>
+            </div>
+            <div class="card-body">
+                <div th:if="${jour.seances.empty}">
+                    <p class="text-muted mb-0">Aucune séance ce jour</p>
+                </div>
+                <div th:unless="${jour.seances.empty}" class="row">
+                    <div th:each="seance : ${jour.seances}" class="col-md-6 mb-3">
+                        <div class="card h-100" 
+                             th:classappend="${seance.estConfirme} ? 'border-success' : 'border-warning'">
+                            <div class="card-body">
+                                <h6 class="card-title" th:text="${seance.coursTitre}"></h6>
+                                <p class="card-text mb-1">
+                                    <i class="bi bi-clock"></i> 
+                                    <span th:text="${#temporals.format(seance.heureDebut, 'HH:mm')} + ' - ' + ${#temporals.format(seance.heureFin, 'HH:mm')}">
+                                    </span>
+                                </p>
+                                <p class="card-text mb-1">
+                                    <i class="bi bi-geo-alt"></i> 
+                                    <span th:text="${seance.salleNom}"></span>
+                                </p>
+                                <p class="card-text mb-1" th:if="${seance.formateurNom}">
+                                    <i class="bi bi-person"></i> 
+                                    <span th:text="${seance.formateurNom}"></span>
+                                </p>
+                                <p class="card-text mb-1" th:if="${seance.typeSeance}">
+                                    <span th:text="${seance.typeSeance}" 
+                                          class="badge" 
+                                          th:classappend="${seance.typeSeance == 'Cours magistral' ? 'bg-primary' : seance.typeSeance == 'TP' ? 'bg-info' : seance.typeSeance == 'TD' ? 'bg-warning' : 'bg-secondary'}">
+                                    </span>
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                <small th:if="${seance.estConfirme}" class="text-success">
+                                    <i class="bi bi-check-circle"></i> Confirmé
+                                </small>
+                                <small th:unless="${seance.estConfirme}" class="text-warning">
+                                    <i class="bi bi-exclamation-triangle"></i> À confirmer
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Périodes prédéfinies -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Périodes Prédéfinies</h5>
+            </div>
+            <div class="card-body">
+                <div class="btn-group" role="group">
+                    <a th:href="@{'/admin/planning/etudiant/' + ${etudiant.id} + '?debut=' + ${#temporals.format(mondayThisWeek, 'yyyy-MM-dd')} + '&fin=' + ${#temporals.format(mondayThisWeek.plusDays(6), 'yyyy-MM-dd')}}"
+                       class="btn btn-outline-primary">
+                        Cette semaine
+                    </a>
+                    <a th:href="@{'/admin/planning/etudiant/' + ${etudiant.id} + '?debut=' + ${#temporals.format(mondayNextWeek, 'yyyy-MM-dd')} + '&fin=' + ${#temporals.format(mondayNextWeek.plusDays(6), 'yyyy-MM-dd')}}"
+                       class="btn btn-outline-secondary">
+                        Semaine prochaine
+                    </a>
+                    <a th:href="@{'/admin/planning/etudiant/' + ${etudiant.id} + '?debut=' + ${#temporals.format(today, 'yyyy-MM-dd')} + '&fin=' + ${#temporals.format(today.plusDays(30), 'yyyy-MM-dd')}}"
+                       class="btn btn-outline-info">
+                        30 prochains jours
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        </th:block>
+        </div>
+    </section>
+</body>
+</html>

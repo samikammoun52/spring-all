@@ -1,0 +1,316 @@
+/* Custom CSS for Centre de Formation Application */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+}
+
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,.1);
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,0,0,.1);
+    transition: transform 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card-title {
+    color: #333;
+    font-weight: 600;
+}
+
+.btn-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    padding: 10px 20px;
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+    border-color: #0b5ed7;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #495057;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0,0,0,.02);
+}
+
+.alert {
+    border-radius: 8px;
+    border: none;
+}
+
+.alert-success {
+    background-color: #d1e7dd;
+    color: #0f5132;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+/* Form styles */
+.form-control:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Dashboard cards */
+.card.bg-primary {
+    background: linear-gradient(45deg, #0d6efd, #0b5ed7);
+}
+
+.card.bg-success {
+    background: linear-gradient(45deg, #198754, #157347);
+}
+
+.card.bg-warning {
+    background: linear-gradient(45deg, #ffc107, #ffca2c);
+}
+
+.card.bg-info {
+    background: linear-gradient(45deg, #0dcaf0, #0dcaf0);
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    
+    .table-responsive {
+        font-size: 0.9rem;
+    }
+}
+
+
+/* Badges */
+.badge {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.badge.bg-info {
+    background: linear-gradient(45deg, #0dcaf0, #0dcaf0);
+}
+
+.badge.bg-secondary {
+    background: linear-gradient(45deg, #6c757d, #5c636a);
+}
+
+.badge.bg-success {
+    background: linear-gradient(45deg, #198754, #157347);
+}
+
+/* Dropdown */
+.dropdown-menu {
+    border: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,.1);
+    border-radius: 10px;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+/* Alert */
+.alert-info {
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+}
+
+/* Styles pour les statistiques */
+.circle {
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+/* Barre de progression améliorée */
+.progress {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 0.6s ease;
+}
+
+/* Tableaux de classement */
+.table-hover tbody tr:hover {
+    transform: translateX(5px);
+    transition: transform 0.3s ease;
+}
+
+/* Badges de classement */
+.badge.bg-warning {
+    background: linear-gradient(45deg, #ffc107, #ffca2c);
+}
+
+.badge.bg-secondary {
+    background: linear-gradient(45deg, #6c757d, #5c636a);
+}
+
+.badge.bg-danger {
+    background: linear-gradient(45deg, #dc3545, #c82333);
+}
+
+/* Cartes de statistiques */
+.card.bg-dark {
+    background: linear-gradient(45deg, #212529, #343a40);
+}
+
+/* Indicateurs de note */
+.badge.bg-success {
+    background: linear-gradient(45deg, #198754, #157347);
+}
+
+.badge.bg-info {
+    background: linear-gradient(45deg, #0dcaf0, #0dcaf0);
+}
+
+.badge.bg-warning {
+    background: linear-gradient(45deg, #ffc107, #ffca2c);
+}
+
+.badge.bg-danger {
+    background: linear-gradient(45deg, #dc3545, #c82333);
+}
+
+/* Animation pour les nouvelles notes */
+@keyframes highlight {
+    0% { background-color: #ffeb3b; }
+    100% { background-color: transparent; }
+}
+
+.new-note {
+    animation: highlight 2s ease;
+}
+
+
+/* Styles pour le planning */
+.calendar-day {
+    border: 1px solid #dee2e6;
+    min-height: 120px;
+    padding: 5px;
+    background-color: #f8f9fa;
+}
+
+.calendar-day.today {
+    background-color: #e7f5ff;
+    border: 2px solid #0d6efd;
+}
+
+.calendar-day-header {
+    background-color: #e9ecef;
+    padding: 5px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.seance-card {
+    border-left: 4px solid #0d6efd;
+    margin-bottom: 5px;
+    padding: 8px;
+    background-color: white;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.seance-card.confirme {
+    border-left-color: #198754;
+}
+
+.seance-card.non-confirme {
+    border-left-color: #ffc107;
+}
+
+.seance-card.passee {
+    opacity: 0.7;
+    background-color: #f8f9fa;
+}
+
+.seance-card.en-cours {
+    border-left-color: #dc3545;
+    background-color: #fff3cd;
+}
+
+/* Timeline pour emploi du temps */
+.timeline {
+    position: relative;
+    padding-left: 60px;
+}
+
+.timeline-hour {
+    position: absolute;
+    left: 0;
+    width: 50px;
+    text-align: right;
+    padding-right: 10px;
+    color: #6c757d;
+    font-size: 0.8rem;
+}
+
+.timeline-slot {
+    height: 60px;
+    border-bottom: 1px solid #dee2e6;
+    position: relative;
+}
+
+.timeline-event {
+    position: absolute;
+    background-color: #0d6efd;
+    color: white;
+    padding: 5px;
+    border-radius: 4px;
+    overflow: hidden;
+    font-size: 0.8rem;
+}
+
+/* Badges pour types de séance */
+.badge.bg-primary {
+    background: linear-gradient(45deg, #0d6efd, #0b5ed7);
+}
+
+.badge.bg-info {
+    background: linear-gradient(45deg, #0dcaf0, #0dcaf0);
+}
+
+.badge.bg-warning {
+    background: linear-gradient(45deg, #ffc107, #ffca2c);
+}
+
+.badge.bg-secondary {
+    background: linear-gradient(45deg, #6c757d, #5c636a);
+}
+
+/* Hover effects */
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    transition: transform 0.2s ease;
+}
