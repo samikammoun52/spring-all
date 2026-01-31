@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getCourses, getMesCours, getMesCoursFormateur, desinscrireDuCours } from '../services/courseService.ts';
-import { Course } from '../types/Course.ts';
-import { useAuth } from '../hooks/useAuth.ts';
+import { getCourses, getMesCours, getMesCoursFormateur, desinscrireDuCours } from '../services/courseService';
+import { Course } from '../types/Course';
+import { useAuth } from '../hooks/useAuth';
 
 const CoursesPage: React.FC = () => {
   const { user } = useAuth();

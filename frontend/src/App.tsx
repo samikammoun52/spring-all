@@ -1,19 +1,21 @@
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Navbar from './components/Navbar.tsx';
-import LoginPage from './pages/LoginPage.tsx';
-import DashboardPage from './pages/DashboardPage.tsx';
-import CoursesPage from './pages/CoursesPage.tsx';
-import CourseDetailPage from './pages/CourseDetailPage.tsx';
-import InscriptionCoursPage from './pages/InscriptionCoursPage.tsx';
-import NotesPage from './pages/NotesPage.tsx';
-import PlanningPage from './pages/PlanningPage.tsx';
-import EtudiantsPage from './pages/EtudiantsPage.tsx';
-import FormateursPage from './pages/FormateursPage.tsx';
-import NotFoundPage from './pages/NotFoundPage.tsx';
-import ProfilePage from './pages/ProfilePage.tsx';
-import { useAuth } from './hooks/useAuth.ts';
-import { isAdmin, isFormateur, isEtudiant } from './types/User.ts';
+import Navbar from './components/Navbar';
+import LoginPage from './pages/LoginPage';
+import DashboardPage from './pages/DashboardPage';
+import CoursesPage from './pages/CoursesPage';
+import CourseDetailPage from './pages/CourseDetailPage';
+import InscriptionCoursPage from './pages/InscriptionCoursPage';
+import NotesPage from './pages/NotesPage';
+import PlanningPage from './pages/PlanningPage';
+import EtudiantsPage from './pages/EtudiantsPage';
+import FormateursPage from './pages/FormateursPage';
+import NotFoundPage from './pages/NotFoundPage';
+import ProfilePage from './pages/ProfilePage';
+import MesPaymentsPage from './pages/MesPaymentsPage';
+import AdminPaymentsPage from './pages/AdminPaymentsPage';
+import { useAuth } from './hooks/useAuth';
+import { isAdmin, isFormateur, isEtudiant } from './types/User';
 
 function App() {
   const { user, loading } = useAuth();
@@ -61,7 +63,10 @@ function App() {
             
             {/* Etudiant routes */}
             {isEtudiant(user) && (
-              <Route path="/etudiant/inscription" element={<InscriptionCoursPage />} />
+              <>
+                <Route path="/etudiant/inscription" element={<InscriptionCoursPage />} />
+                <Route path="/etudiant/payments" element={<MesPaymentsPage />} />
+              </>
             )}
             
             {/* Admin only routes */}
@@ -69,6 +74,7 @@ function App() {
               <>
                 <Route path="/etudiants" element={<EtudiantsPage />} />
                 <Route path="/formateurs" element={<FormateursPage />} />
+                <Route path="/admin/payments" element={<AdminPaymentsPage />} />
               </>
             )}
           </>

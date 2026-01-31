@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getCurrentUser } from '../services/authService.ts';
+import { getCurrentUser } from '../services/authService';
 import { User } from '../types/User';
 
 export function useAuth() {

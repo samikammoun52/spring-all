@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { getPlannings, getMesSeances, getMesSeancesFormateur } from '../services/planningService.ts';
-import { Planning } from '../types/Planning.ts';
-import { useAuth } from '../hooks/useAuth.ts';
+import { getPlannings, getMesSeances, getMesSeancesFormateur } from '../services/planningService';
+import { Planning } from '../types/Planning';
+import { useAuth } from '../hooks/useAuth';
 
 const PlanningPage: React.FC = () => {
   const { user } = useAuth();

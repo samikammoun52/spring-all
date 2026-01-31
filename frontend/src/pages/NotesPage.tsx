@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
-import { getNotes, getMesNotesFormateur, getMesNotesEtudiant } from '../services/noteService.ts';
-import { Note } from '../types/Note.ts';
-import { useAuth } from '../hooks/useAuth.ts';
+import { getNotes, getMesNotesFormateur, getMesNotesEtudiant } from '../services/noteService';
+import { Note } from '../types/Note';
+import { useAuth } from '../hooks/useAuth';
 
 const NotesPage: React.FC = () => {
   const { user } = useAuth();

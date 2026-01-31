@@ -1,4 +1,4 @@
-import api from './api.ts';
+import api from './api';
 
 export const getEtudiants = async () => {
   return api.get('/api/etudiants');

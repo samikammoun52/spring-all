@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login } from '../services/authService.ts';
+import { login } from '../services/authService';
 
 const LoginPage: React.FC = () => {
   const [username, setUsername] = useState('');

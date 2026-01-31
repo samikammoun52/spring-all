@@ -7,6 +7,7 @@ export interface Course {
   dateDebut: string;
   dateFin: string;
   estOuvertInscription: boolean;
+  prix: number; // Price for course enrollment
   formateurId?: number;
   formateurNom?: string;
   formateur?: {

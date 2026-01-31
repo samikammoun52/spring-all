@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth.ts';
-import { isAdmin, isFormateur, isEtudiant } from '../types/User.ts';
+import { useAuth } from '../hooks/useAuth';
+import { isAdmin, isFormateur, isEtudiant } from '../types/User';
 
 const Navbar: React.FC = () => {
   const { user } = useAuth();
@@ -56,11 +56,13 @@ const Navbar: React.FC = () => {
                 Dashboard
               </Link>
             </li>
+            {(isEtudiant(user) || isFormateur(user) ) && (
             <li className="nav-item">
               <Link className={`nav-link ${isActive('/courses') ? 'active' : ''}`} to="/courses">
                 Mes Cours
               </Link>
             </li>
+            )}
             {isEtudiant(user) && (
               <li className="nav-item">
                 <Link className={`nav-link ${isActive('/etudiant/inscription') ? 'active' : ''}`} to="/etudiant/inscription">
@@ -68,29 +70,32 @@ const Navbar: React.FC = () => {
                 </Link>
               </li>
             )}
-            {(isEtudiant(user) || isAdmin(user)) && (
+            {isEtudiant(user) && (
+              <li className="nav-item">
+                <Link className={`nav-link ${isActive('/etudiant/payments') ? 'active' : ''}`} to="/etudiant/payments">
+                  <i className="bi bi-credit-card me-1"></i>
+                  Mes Paiements
+                </Link>
+              </li>
+            )}
+            {(isEtudiant(user) ) && (
               <li className="nav-item">
                 <Link className={`nav-link ${isActive('/notes') ? 'active' : ''}`} to="/notes">
                   Notes
                 </Link>
               </li>
             )}
+            {(isEtudiant(user) || isFormateur(user) ) && (
             <li className="nav-item">
               <Link className={`nav-link ${isActive('/planning') ? 'active' : ''}`} to="/planning">
                 Planning
               </Link>
-            </li>
+            </li>)}
             {isAdmin(user) && (
               <li className="nav-item">
-                <Link className={`nav-link ${isActive('/etudiants') ? 'active' : ''}`} to="/etudiants">
-                  Étudiants
-                </Link>
-              </li>
-            )}
-            {isAdmin(user) && (
-              <li className="nav-item">
-                <Link className={`nav-link ${isActive('/formateurs') ? 'active' : ''}`} to="/formateurs">
-                  Formateurs
+                <Link className={`nav-link ${isActive('/admin/payments') ? 'active' : ''}`} to="/admin/payments">
+                  <i className="bi bi-wallet2 me-1"></i>
+                  Paiements
                 </Link>
               </li>
             )}

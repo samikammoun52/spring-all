@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { getFormateurs } from '../services/formateurService.ts';
-import { Formateur } from '../types/Formateur.ts';
+import { getFormateurs } from '../services/formateurService';
+import { Formateur } from '../types/Formateur';
 
 const FormateursPage: React.FC = () => {
   const [formateurs, setFormateurs] = useState<Formateur[]>([]);

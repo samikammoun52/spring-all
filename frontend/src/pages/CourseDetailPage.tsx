@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import api from '../services/api.ts';
-import { getNotesByCours, saveNote } from '../services/noteService.ts';
-import { useAuth } from '../hooks/useAuth.ts';
+import api from '../services/api';
+import { getNotesByCours, saveNote } from '../services/noteService';
+import { useAuth } from '../hooks/useAuth';
 
 interface Etudiant {
   id: number;

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useAuth } from '../hooks/useAuth.ts';
-import { getCurrentEtudiant } from '../services/etudiantService.ts';
-import { getCurrentFormateur } from '../services/formateurService.ts';
-import { isEtudiant, isFormateur } from '../types/User.ts';
-import api from '../services/api.ts';
+import { useAuth } from '../hooks/useAuth';
+import { getCurrentEtudiant } from '../services/etudiantService';
+import { getCurrentFormateur } from '../services/formateurService';
+import { isEtudiant, isFormateur } from '../types/User';
+import api from '../services/api';
 
 const ProfilePage: React.FC = () => {
   const { user } = useAuth();

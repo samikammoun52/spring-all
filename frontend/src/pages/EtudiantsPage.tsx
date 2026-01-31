@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { getEtudiants } from '../services/etudiantService.ts';
-import { Etudiant } from '../types/Etudiant.ts';
+import { getEtudiants } from '../services/etudiantService';
+import { Etudiant } from '../types/Etudiant';
 
 const EtudiantsPage: React.FC = () => {
   const [etudiants, setEtudiants] = useState<Etudiant[]>([]);

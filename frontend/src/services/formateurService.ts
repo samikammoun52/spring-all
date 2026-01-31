@@ -1,4 +1,4 @@
-import api from './api.ts';
+import api from './api';
 
 export const getFormateurs = async () => {
   return api.get('/api/formateurs');

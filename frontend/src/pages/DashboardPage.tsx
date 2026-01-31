@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth.ts';
-import { isAdmin, isFormateur, isEtudiant } from '../types/User.ts';
-import { getMesCours, getMesCoursFormateur } from '../services/courseService.ts';
-import { getNotes } from '../services/noteService.ts';
-import { getMesSeances } from '../services/planningService.ts';
-import api from '../services/api.ts';
+import { useAuth } from '../hooks/useAuth';
+import { isAdmin, isFormateur, isEtudiant } from '../types/User';
+import { getMesCours, getMesCoursFormateur } from '../services/courseService';
+import { getNotes } from '../services/noteService';
+import { getMesSeances } from '../services/planningService';
+import { getAllPayments } from '../services/paymentService';
+import api from '../services/api';
 
 const DashboardPage: React.FC = () => {
   const { user, loading } = useAuth();
@@ -19,6 +20,10 @@ const DashboardPage: React.FC = () => {
   // Formateur stats
   const [formateurCoursCount, setFormateurCoursCount] = useState<number>(0);
   const [formateurSeancesCount, setFormateurSeancesCount] = useState<number>(0);
+
+  //admin stats
+  const [adminPaymentsCount, setAdminPaymentsCount] = useState<number>(0);
+
 
   useEffect(() => {
     if (user && isEtudiant(user)) {
@@ -69,6 +74,15 @@ const DashboardPage: React.FC = () => {
         }
       }).catch(() => {
         setFormateurSeancesCount(0);
+      });
+    }
+
+    if (user && isAdmin(user)) {
+      getAllPayments().then(res => {
+        const data = res.data;
+        setAdminPaymentsCount(Array.isArray(data) ? data.length : 0);
+      }).catch(() => {
+        setAdminPaymentsCount(0);
       });
     }
   }, [user]);
@@ -170,34 +184,10 @@ const DashboardPage: React.FC = () => {
             {isAdmin(user) && (
               <>
                 <div className="col-md-6 col-lg-3">
-                  <div className="card h-100 border-0 shadow-sm">
+                  <div className="card h-100 border-0 shadow-sm bg-success text-white">
                     <div className="card-body">
-                      <h6 className="text-muted text-uppercase mb-2">Cours</h6>
-                      <h2 className="mb-0">--</h2>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-md-6 col-lg-3">
-                  <div className="card h-100 border-0 shadow-sm">
-                    <div className="card-body">
-                      <h6 className="text-muted text-uppercase mb-2">Étudiants</h6>
-                      <h2 className="mb-0">--</h2>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-md-6 col-lg-3">
-                  <div className="card h-100 border-0 shadow-sm">
-                    <div className="card-body">
-                      <h6 className="text-muted text-uppercase mb-2">Formateurs</h6>
-                      <h2 className="mb-0">--</h2>
-                    </div>
-                  </div>
-                </div>
-                <div className="col-md-6 col-lg-3">
-                  <div className="card h-100 border-0 shadow-sm">
-                    <div className="card-body">
-                      <h6 className="text-muted text-uppercase mb-2">Séances</h6>
-                      <h2 className="mb-0">--</h2>
+                      <h6 className="text-uppercase mb-2">Paiements</h6>
+                      <h2 className="mb-0">{adminPaymentsCount}</h2>
                     </div>
                   </div>
                 </div>
@@ -212,16 +202,20 @@ const DashboardPage: React.FC = () => {
             </div>
             <div className="card-body">
               <div className="row g-3">
+                {(isEtudiant(user) || isFormateur(user) ) && (
                 <div className="col-6 col-md-4 col-lg-3">
                   <Link to="/courses" className="btn btn-outline-primary w-100 py-3">
                     Voir mes cours
                   </Link>
                 </div>
+                )}
+                {(isEtudiant(user) || isFormateur(user) ) && (
                 <div className="col-6 col-md-4 col-lg-3">
                   <Link to="/planning" className="btn btn-outline-primary w-100 py-3">
                     Mon planning
                   </Link>
                 </div>
+                )}
                 {isEtudiant(user) && (
                   <div className="col-6 col-md-4 col-lg-3">
                     <Link to="/notes" className="btn btn-outline-primary w-100 py-3">
@@ -231,8 +225,8 @@ const DashboardPage: React.FC = () => {
                 )}
                 {isAdmin(user) && (
                   <div className="col-6 col-md-4 col-lg-3">
-                    <Link to="/etudiants" className="btn btn-outline-primary w-100 py-3">
-                      Liste étudiants
+                    <Link to="/admin/payments" className="btn btn-outline-primary w-100 py-3">
+                      Liste des paiements
                     </Link>
                   </div>
                 )}

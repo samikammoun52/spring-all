@@ -1,4 +1,4 @@
-import api from './api.ts';
+import api from './api';
 
 export const login = async (username: string, password: string) => {
   return api.post('/api/auth/login', { username, password });
