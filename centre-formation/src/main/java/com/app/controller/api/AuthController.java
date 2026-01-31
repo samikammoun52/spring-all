@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "*")
+// CORS is handled by API Gateway
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;

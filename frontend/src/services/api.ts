@@ -1,10 +1,13 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:8081';
+// All API calls go through the API Gateway
+const API_BASE_URL = 'http://localhost:8090';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true,
+  headers: {
+    'Content-Type': 'application/json',
+  },
 });
 
 // Add token to requests

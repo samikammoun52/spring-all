@@ -1,0 +1,5 @@
+com\school\gateway\filter\AuthenticationFilter.class
+com\school\gateway\filter\AuthenticationFilter$Config.class
+com\school\gateway\ApiGatewayApplication.class
+com\school\gateway\config\CorsConfig.class
+com\school\gateway\config\GatewayConfig.class

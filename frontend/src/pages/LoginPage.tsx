@@ -102,6 +102,7 @@ const LoginPage: React.FC = () => {
                   <p className="text-muted mb-2">Utilisez les identifiants suivants pour tester :</p>
                   <p><strong>Formateur:</strong> marie.lefebvre@centre.fr / formateur123</p>
                   <p><strong>Étudiant:</strong> jean.dupont@email.com / etudiant123</p>
+                  <p><strong>Admin:</strong> admin@centre.fr / admin123</p>
                 </div>
               </div>
             </div>

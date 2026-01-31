@@ -18,7 +18,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/notes")
-@CrossOrigin(origins = "*")
+// CORS is handled by API Gateway
 public class NoteRestController {
     
     @Autowired

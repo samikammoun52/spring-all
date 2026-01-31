@@ -17,7 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/salles")
-@CrossOrigin(origins = "*")
+// CORS is handled by API Gateway
 @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
 public class SalleRestController {
     

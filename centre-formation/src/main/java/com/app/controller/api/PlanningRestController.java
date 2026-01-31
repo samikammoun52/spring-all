@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/planning")
-@CrossOrigin(origins = "*")
+// CORS is handled by API Gateway
 public class PlanningRestController {
     
     @Autowired

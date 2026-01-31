@@ -1,0 +1,4 @@
+C:\Dev\Spring\project\api-gateway\src\main\java\com\school\gateway\ApiGatewayApplication.java
+C:\Dev\Spring\project\api-gateway\src\main\java\com\school\gateway\config\CorsConfig.java
+C:\Dev\Spring\project\api-gateway\src\main\java\com\school\gateway\config\GatewayConfig.java
+C:\Dev\Spring\project\api-gateway\src\main\java\com\school\gateway\filter\AuthenticationFilter.java

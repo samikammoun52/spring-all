@@ -15,7 +15,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/etudiants")
-@CrossOrigin(origins = "*")
+// CORS is handled by API Gateway
 @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('ADMIN','FORMATEUR','ETUDIANT')")
 public class EtudiantRestController {
     
