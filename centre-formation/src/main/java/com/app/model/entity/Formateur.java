@@ -1,5 +1,6 @@
 package com.app.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -27,7 +28,7 @@ public class Formateur extends User {
     private String specialite;
 
     @OneToMany(mappedBy = "formateur", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnoreProperties({"formateur", "inscriptions", "notes", "seances"})
+    @JsonIgnore // Évite la boucle infinie et la profondeur excessive
     private List<Cours> cours = new ArrayList<>();
 
     @PrePersist

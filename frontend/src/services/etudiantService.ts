@@ -1,5 +1,14 @@
 import api from './api';
 
+// Helper pour transformer les données du formulaire vers le format backend
+const transformToBackend = (data: any) => {
+  const { password, ...rest } = data;
+  return {
+    ...rest,
+    motDePasse: password || undefined
+  };
+};
+
 export const getEtudiants = async () => {
   return api.get('/api/etudiants');
 };
@@ -9,11 +18,11 @@ export const getEtudiantById = async (id: number) => {
 };
 
 export const createEtudiant = async (data: any) => {
-  return api.post('/api/etudiants', data);
+  return api.post('/api/etudiants', transformToBackend(data));
 };
 
 export const updateEtudiant = async (id: number, data: any) => {
-  return api.put(`/api/etudiants/${id}`, data);
+  return api.put(`/api/etudiants/${id}`, transformToBackend(data));
 };
 
 export const deleteEtudiant = async (id: number) => {

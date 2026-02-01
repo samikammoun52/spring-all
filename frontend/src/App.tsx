@@ -14,6 +14,13 @@ import NotFoundPage from './pages/NotFoundPage';
 import ProfilePage from './pages/ProfilePage';
 import MesPaymentsPage from './pages/MesPaymentsPage';
 import AdminPaymentsPage from './pages/AdminPaymentsPage';
+import AdminEtudiantsPage from './pages/admin/AdminEtudiantsPage';
+import AdminFormateursPage from './pages/admin/AdminFormateursPage';
+import AdminCoursesPage from './pages/admin/AdminCoursesPage';
+import AdminPlanningPage from './pages/admin/AdminPlanningPage';
+import AdminNotesPage from './pages/admin/AdminNotesPage';
+import AdminInscriptionsPage from './pages/admin/AdminInscriptionsPage';
+import AdminSallesPage from './pages/admin/AdminSallesPage';
 import { useAuth } from './hooks/useAuth';
 import { isAdmin, isFormateur, isEtudiant } from './types/User';
 
@@ -75,6 +82,13 @@ function App() {
                 <Route path="/etudiants" element={<EtudiantsPage />} />
                 <Route path="/formateurs" element={<FormateursPage />} />
                 <Route path="/admin/payments" element={<AdminPaymentsPage />} />
+                <Route path="/admin/etudiants" element={<AdminEtudiantsPage />} />
+                <Route path="/admin/formateurs" element={<AdminFormateursPage />} />
+                <Route path="/admin/courses" element={<AdminCoursesPage />} />
+                <Route path="/admin/planning" element={<AdminPlanningPage />} />
+                <Route path="/admin/notes" element={<AdminNotesPage />} />
+                <Route path="/admin/inscriptions" element={<AdminInscriptionsPage />} />
+                <Route path="/admin/salles" element={<AdminSallesPage />} />
               </>
             )}
           </>

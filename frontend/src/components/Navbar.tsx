@@ -92,12 +92,56 @@ const Navbar: React.FC = () => {
               </Link>
             </li>)}
             {isAdmin(user) && (
-              <li className="nav-item">
-                <Link className={`nav-link ${isActive('/admin/payments') ? 'active' : ''}`} to="/admin/payments">
-                  <i className="bi bi-wallet2 me-1"></i>
-                  Paiements
-                </Link>
-              </li>
+              <>
+                <li className="nav-item">
+                  <Link className={`nav-link ${isActive('/admin/etudiants') ? 'active' : ''}`} to="/admin/etudiants">
+                    <i className="bi bi-people me-1"></i>
+                    Étudiants
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className={`nav-link ${isActive('/admin/formateurs') ? 'active' : ''}`} to="/admin/formateurs">
+                    <i className="bi bi-person-badge me-1"></i>
+                    Formateurs
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className={`nav-link ${isActive('/admin/courses') ? 'active' : ''}`} to="/admin/courses">
+                    <i className="bi bi-book me-1"></i>
+                    Cours
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className={`nav-link ${isActive('/admin/planning') ? 'active' : ''}`} to="/admin/planning">
+                    <i className="bi bi-calendar3 me-1"></i>
+                    Planning
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className={`nav-link ${isActive('/admin/notes') ? 'active' : ''}`} to="/admin/notes">
+                    <i className="bi bi-file-text me-1"></i>
+                    Notes
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className={`nav-link ${isActive('/admin/inscriptions') ? 'active' : ''}`} to="/admin/inscriptions">
+                    <i className="bi bi-list-check me-1"></i>
+                    Inscriptions
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className={`nav-link ${isActive('/admin/salles') ? 'active' : ''}`} to="/admin/salles">
+                    <i className="bi bi-door-closed me-1"></i>
+                    Salles
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link className={`nav-link ${isActive('/admin/payments') ? 'active' : ''}`} to="/admin/payments">
+                    <i className="bi bi-wallet2 me-1"></i>
+                    Paiements
+                  </Link>
+                </li>
+              </>
             )}
           </ul>
           

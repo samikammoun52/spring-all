@@ -1,6 +1,8 @@
 package com.app.model.entity;
 
 import com.app.model.enumeration.Role;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -36,6 +38,7 @@ public abstract class User implements Serializable {
     @Email(message = "Email invalide")
     protected String email;
 
+    @JsonIgnore // Ne jamais exposer le mot de passe dans les réponses JSON
     @Column(name = "mot_de_passe")
     protected String motDePasse;
 

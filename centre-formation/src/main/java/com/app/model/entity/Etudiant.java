@@ -1,5 +1,6 @@
 package com.app.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
@@ -31,11 +32,11 @@ public class Etudiant extends User {
     private LocalDate dateInscription;
 
     @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnoreProperties({"etudiant", "cours"})
+    @JsonIgnore // Évite la boucle infinie
     private List<Inscription> inscriptions = new ArrayList<>();
 
     @OneToMany(mappedBy = "etudiant", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnoreProperties({"etudiant", "cours"})
+    @JsonIgnore // Évite la boucle infinie
     private List<Note> notes = new ArrayList<>();
 
     @PrePersist

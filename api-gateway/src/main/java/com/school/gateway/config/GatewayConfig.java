@@ -22,7 +22,7 @@ public class GatewayConfig {
                 .route("centre-formation-service", r -> r
                         .path("/api/cours/**", "/api/etudiants/**", "/api/formateurs/**", 
                                "/api/inscriptions/**", "/api/notes/**", "/api/planning/**",
-                               "/api/auth/**", "/api/users/**")
+                               "/api/auth/**", "/api/users/**", "/api/salles/**")
                         .filters(f -> f.filter(authenticationFilter.apply(new AuthenticationFilter.Config())))
                         .uri("lb://CENTRE-FORMATION"))
                 
